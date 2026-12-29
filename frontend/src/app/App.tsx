@@ -1,37 +1,57 @@
 import { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { fetchHealth } from '../lib/api';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { secondaryBtnStyle } from '../design/Primitives';
+import { OverviewScreen } from '../features/overview/OverviewScreen';
+import { PlanScreen } from '../features/plan/PlanScreen';
+import { ZoneDetailScreen } from '../features/zone/ZoneDetailScreen';
+import { controlClock, fetchOverview } from '../lib/api';
+import type { PlanResponse } from '../lib/types';
 
 type Theme = 'light' | 'dark';
+type View = 'overview' | 'zone' | 'plan';
 
 export function App() {
+  const queryClient = useQueryClient();
   const [theme, setTheme] = useState<Theme>('light');
-  const health = useQuery({
-    queryKey: ['health'],
-    queryFn: fetchHealth,
-  });
+  const [view, setView] = useState<View>('overview');
+  const [selectedZoneId, setSelectedZoneId] = useState<string>('Z2');
+  const [activePlan, setActivePlan] = useState<PlanResponse | null>(null);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
-  const statusText = health.isLoading
-    ? 'Checking API'
-    : health.isError
-      ? 'API unreachable'
-      : 'API connected';
+  const overviewQ = useQuery({
+    queryKey: ['overview'],
+    queryFn: fetchOverview,
+    refetchInterval: (q) => (q.state.data?.clock.playing ? 2000 : false),
+  });
 
-  const statusColor = health.isLoading
-    ? 'var(--muted)'
-    : health.isError
-      ? 'var(--critical)'
-      : 'var(--ok)';
+  const clockMut = useMutation({
+    mutationFn: (action: 'play' | 'pause' | 'step' | 'reset') => controlClock(action, 1),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['overview'] });
+      queryClient.invalidateQueries({ queryKey: ['zone-readings'] });
+      queryClient.invalidateQueries({ queryKey: ['zone-forecast'] });
+      queryClient.invalidateQueries({ queryKey: ['zone-night-flow'] });
+      queryClient.invalidateQueries({ queryKey: ['alerts'] });
+    },
+  });
 
-  const statusBg = health.isLoading
-    ? 'var(--paper)'
-    : health.isError
-      ? 'var(--critical-soft)'
-      : 'var(--ok-soft)';
+  const clock = overviewQ.data?.clock;
+  const selectedZoneMeta = overviewQ.data?.zones.find((z) => z.id === selectedZoneId);
+
+  const openZone = (zoneId: string) => {
+    setSelectedZoneId(zoneId);
+    setView('zone');
+  };
+
+  const navBtn = (active: boolean): React.CSSProperties => ({
+    ...secondaryBtnStyle,
+    borderColor: active ? 'var(--water)' : 'var(--line)',
+    background: active ? 'var(--water-soft)' : 'var(--surface)',
+    color: active ? 'var(--water)' : 'var(--ink)',
+  });
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--paper)', color: 'var(--ink)' }}>
@@ -43,7 +63,7 @@ export function App() {
         style={{
           background: 'var(--surface)',
           borderBottom: '1px solid var(--line)',
-          padding: '12px 24px',
+          padding: '10px 24px',
         }}
       >
         <div
@@ -53,18 +73,38 @@ export function App() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: '16px',
+            gap: '12px',
             flexWrap: 'wrap',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
             <h1 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--ink)' }}>Neer</h1>
-            <span style={{ fontSize: '13px', color: 'var(--muted)' }}>
-              Smart water management system
-            </span>
+            <nav aria-label="Primary" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <button type="button" onClick={() => setView('overview')} style={navBtn(view === 'overview' || view === 'zone')}>
+                Overview
+              </button>
+              <button type="button" onClick={() => setView('plan')} style={navBtn(view === 'plan')}>
+                Plan
+              </button>
+            </nav>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            {clock && (
+              <span className="tabular-nums" style={{ fontSize: '13px', color: 'var(--muted)' }}>
+                {clock.now.slice(0, 16).replace('T', ' ')}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => clockMut.mutate(clock?.playing ? 'pause' : 'play')}
+              style={secondaryBtnStyle}
+            >
+              {clock?.playing ? 'Pause' : 'Play'}
+            </button>
+            <button type="button" onClick={() => clockMut.mutate('step')} style={secondaryBtnStyle}>
+              +1 day
+            </button>
             <span
               style={{
                 fontSize: '13px',
@@ -78,21 +118,12 @@ export function App() {
             >
               Simulated data
             </span>
-
             <button
               type="button"
               onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
-              style={{
-                fontSize: '13px',
-                padding: '4px 12px',
-                borderRadius: '6px',
-                border: '1px solid var(--line)',
-                background: 'var(--surface)',
-                color: 'var(--ink)',
-                cursor: 'pointer',
-              }}
+              style={secondaryBtnStyle}
             >
-              {theme === 'light' ? 'Dark theme' : 'Light theme'}
+              {theme === 'light' ? 'Dark' : 'Light'}
             </button>
           </div>
         </div>
@@ -100,78 +131,31 @@ export function App() {
 
       <main
         id="main-content"
-        style={{ maxWidth: '1366px', margin: '0 auto', padding: '24px' }}
+        style={{ maxWidth: '1366px', margin: '0 auto', padding: '16px 24px 32px' }}
       >
-        <section
-          aria-labelledby="system-status-heading"
-          style={{
-            background: 'var(--surface)',
-            border: '1px solid var(--line)',
-            borderRadius: '2px',
-            padding: '24px',
-            maxWidth: '720px',
-          }}
-        >
-          <h2 id="system-status-heading" style={{ fontSize: '28px', fontWeight: 600 }}>
-            Phase 0 foundation ready
-          </h2>
-          <p style={{ color: 'var(--muted)', marginTop: '8px', marginBottom: '24px' }}>
-            Neer tells a city water operator which zone will run short, why, and how to share
-            available water today.
-          </p>
+        {view === 'overview' && (
+          <OverviewScreen
+            data={overviewQ.data}
+            isLoading={overviewQ.isLoading}
+            isError={overviewQ.isError}
+            errorMessage={overviewQ.error instanceof Error ? overviewQ.error.message : undefined}
+            onRetry={() => overviewQ.refetch()}
+            onSelectZone={openZone}
+            onOpenPlan={() => setView('plan')}
+          />
+        )}
 
-          <div
-            role="status"
-            aria-live="polite"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '16px',
-              flexWrap: 'wrap',
-              padding: '12px 16px',
-              border: '1px solid var(--line)',
-              borderRadius: '2px',
-              background: statusBg,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span
-                aria-hidden="true"
-                style={{
-                  display: 'inline-block',
-                  width: '10px',
-                  height: '10px',
-                  borderRadius: health.isError ? '0px' : '999px',
-                  background: statusColor,
-                }}
-              />
-              <strong style={{ color: statusColor }}>{statusText}</strong>
-            </div>
+        {view === 'zone' && (
+          <ZoneDetailScreen
+            zoneId={selectedZoneId}
+            zoneMeta={selectedZoneMeta}
+            onBack={() => setView('overview')}
+          />
+        )}
 
-            {health.isError ? (
-              <button
-                type="button"
-                onClick={() => health.refetch()}
-                style={{
-                  fontSize: '13px',
-                  padding: '4px 12px',
-                  borderRadius: '6px',
-                  border: '1px solid var(--critical)',
-                  background: 'var(--surface)',
-                  color: 'var(--critical)',
-                  cursor: 'pointer',
-                }}
-              >
-                Try again
-              </button>
-            ) : health.data ? (
-              <span className="tabular-nums" style={{ fontSize: '13px', color: 'var(--muted)' }}>
-                {health.data.service} v{health.data.version} · Phase {health.data.phase}
-              </span>
-            ) : null}
-          </div>
-        </section>
+        {view === 'plan' && (
+          <PlanScreen plan={activePlan} onPlanChange={setActivePlan} />
+        )}
       </main>
     </div>
   );
