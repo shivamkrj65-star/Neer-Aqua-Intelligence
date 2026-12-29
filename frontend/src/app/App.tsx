@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { secondaryBtnStyle } from '../design/Primitives';
+import { FieldScreen } from '../features/field/FieldScreen';
+import { LogReportScreen } from '../features/log/LogReportScreen';
 import { OverviewScreen } from '../features/overview/OverviewScreen';
 import { PlanScreen } from '../features/plan/PlanScreen';
+import { ResidentScreen } from '../features/resident/ResidentScreen';
+import { ScenariosScreen } from '../features/scenarios/ScenariosScreen';
 import { ZoneDetailScreen } from '../features/zone/ZoneDetailScreen';
 import { controlClock, fetchOverview } from '../lib/api';
 import type { PlanResponse } from '../lib/types';
 
 type Theme = 'light' | 'dark';
-type View = 'overview' | 'zone' | 'plan';
+type View = 'overview' | 'zone' | 'plan' | 'scenarios' | 'field' | 'resident' | 'log';
 
 export function App() {
   const queryClient = useQueryClient();
@@ -79,12 +83,24 @@ export function App() {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
             <h1 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--ink)' }}>Neer</h1>
-            <nav aria-label="Primary" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <nav aria-label="Primary" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
               <button type="button" onClick={() => setView('overview')} style={navBtn(view === 'overview' || view === 'zone')}>
                 Overview
               </button>
               <button type="button" onClick={() => setView('plan')} style={navBtn(view === 'plan')}>
                 Plan
+              </button>
+              <button type="button" onClick={() => setView('scenarios')} style={navBtn(view === 'scenarios')}>
+                Scenarios
+              </button>
+              <button type="button" onClick={() => setView('field')} style={navBtn(view === 'field')}>
+                Field
+              </button>
+              <button type="button" onClick={() => setView('resident')} style={navBtn(view === 'resident')}>
+                Resident
+              </button>
+              <button type="button" onClick={() => setView('log')} style={navBtn(view === 'log')}>
+                Log & report
               </button>
             </nav>
           </div>
@@ -156,6 +172,18 @@ export function App() {
         {view === 'plan' && (
           <PlanScreen plan={activePlan} onPlanChange={setActivePlan} />
         )}
+
+        {view === 'scenarios' && (
+          <ScenariosScreen overview={overviewQ.data} onOpenPlan={() => setView('plan')} />
+        )}
+
+        {view === 'field' && <FieldScreen />}
+
+        {view === 'resident' && (
+          <ResidentScreen zones={overviewQ.data?.zones ?? []} plan={activePlan} />
+        )}
+
+        {view === 'log' && <LogReportScreen />}
       </main>
     </div>
   );
