@@ -7,6 +7,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.analytics import router as analytics_router
 from app.api.clock import router as clock_router
+from app.api.operations import router as operations_router
+from app.api.plans import router as plans_router
 from app.api.zones import router as zones_router
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
@@ -42,6 +44,8 @@ register_exception_handlers(app)
 app.include_router(clock_router)
 app.include_router(zones_router)
 app.include_router(analytics_router)
+app.include_router(plans_router)
+app.include_router(operations_router)
 
 
 @app.get("/api/health", tags=["system"])
@@ -51,7 +55,7 @@ def health_check() -> dict[str, str | bool]:
     return {
         "status": "ok",
         "service": "neer-api",
-        "version": "0.3.0",
+        "version": "0.4.0",
         "simulated_data": True,
-        "phase": "2",
+        "phase": "3",
     }
