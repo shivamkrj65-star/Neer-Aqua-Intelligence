@@ -208,7 +208,17 @@ export function ZoneDetailScreen({
               <YAxis tick={{ fontSize: 11, fill: 'var(--muted)' }} />
               <Tooltip />
               {latestThreshold != null && (
-                <ReferenceLine y={latestThreshold} stroke="var(--critical)" strokeDasharray="4 3" label="Threshold" />
+                <ReferenceLine
+                  y={latestThreshold}
+                  stroke="var(--critical)"
+                  strokeDasharray="4 3"
+                  label={{
+                    value: `Threshold (${latestThreshold})`,
+                    position: 'insideTopRight',
+                    fill: 'var(--critical)',
+                    fontSize: 11,
+                  }}
+                />
               )}
               <Bar dataKey="mnf_m3h" fill="var(--water)" fillOpacity={0.6} name="MNF (m³/h)" />
               <Line type="monotone" dataKey="baseline_m3h" stroke="var(--muted)" dot={false} strokeWidth={1.5} name="Baseline (m³/h)" />

@@ -4,6 +4,15 @@ import type { OverviewZone, PlanResponse } from '../../lib/types';
 
 type Lang = 'en' | 'hi';
 
+const ZONE_NAMES_HI: Record<string, string> = {
+  Z1: 'सिविल अस्पताल',
+  Z2: 'ओल्ड मार्केट',
+  Z3: 'रिवरसाइड कॉलोनी',
+  Z4: 'हिल एक्सटेंशन',
+  Z5: 'टेक पार्क',
+  Z6: 'इंडस्ट्रियल एस्टेट',
+};
+
 const COPY = {
   en: {
     title: 'Today’s water supply',
@@ -115,7 +124,7 @@ export function ResidentScreen({
         >
           {zones.map((z) => (
             <option key={z.id} value={z.id}>
-              {z.name}
+              {lang === 'hi' ? (ZONE_NAMES_HI[z.id] ?? z.name) : z.name}
             </option>
           ))}
         </select>
