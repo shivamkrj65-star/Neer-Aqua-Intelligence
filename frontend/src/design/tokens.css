@@ -1,0 +1,122 @@
+/* Neer design tokens — single source of truth (SPEC.md §10) */
+
+:root {
+  /* Light theme */
+  --paper: #F5F8F9;
+  --surface: #FFFFFF;
+  --ink: #10242E;
+  --muted: #52666F;
+  --line: #C9D6DB;
+  --water: #0B6E8A;
+  --water-soft: #E5F1F5;
+  --watch: #8A5A00;
+  --watch-soft: #FBF3E4;
+  --critical: #B3261E;
+  --critical-soft: #FCECEB;
+  --ok: #2C6E49;
+  --ok-soft: #E7F3EC;
+
+  /* Typography — local fallbacks keep the app usable offline */
+  --font-display: "Archivo", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-hi: "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+
+  /* Type scale */
+  --text-xs: 13px;
+  --text-sm: 15px;
+  --text-md: 17px;
+  --text-lg: 22px;
+  --text-xl: 28px;
+  --text-2xl: 40px;
+
+  /* Spacing (8px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* Shape */
+  --radius-panel: 2px;
+  --radius-control: 6px;
+
+  /* Motion */
+  --motion-fast: 150ms;
+  --motion-base: 220ms;
+}
+
+[data-theme="dark"] {
+  --paper: #0D1920;
+  --surface: #14252E;
+  --ink: #E8F0F3;
+  --muted: #9CB2BC;
+  --line: #2C434F;
+  --water: #5EC2DC;
+  --water-soft: #133442;
+  --watch: #F0B654;
+  --watch-soft: #352811;
+  --critical: #F28B82;
+  --critical-soft: #3A1C1B;
+  --ok: #78C89B;
+  --ok-soft: #163024;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--water);
+  color: var(--surface);
+  padding: var(--space-2) var(--space-4);
+  z-index: 100;
+}
+
+.skip-link:focus {
+  left: var(--space-2);
+  top: var(--space-2);
+}
+
+:focus-visible {
+  outline: 2px solid var(--water);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
