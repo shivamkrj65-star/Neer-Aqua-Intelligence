@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.analytics import router as analytics_router
 from app.api.clock import router as clock_router
 from app.api.zones import router as zones_router
 from app.core.config import get_settings
@@ -40,6 +41,7 @@ app.add_middleware(
 register_exception_handlers(app)
 app.include_router(clock_router)
 app.include_router(zones_router)
+app.include_router(analytics_router)
 
 
 @app.get("/api/health", tags=["system"])
@@ -49,7 +51,7 @@ def health_check() -> dict[str, str | bool]:
     return {
         "status": "ok",
         "service": "neer-api",
-        "version": "0.2.0",
+        "version": "0.3.0",
         "simulated_data": True,
-        "phase": "1",
+        "phase": "2",
     }
