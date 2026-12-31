@@ -3,6 +3,7 @@
 import csv
 import io
 import json
+import time
 from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -23,6 +24,15 @@ from app.sim.scenarios import SCENARIO_NAMES, apply_scenario, get_scenario_state
 
 router = APIRouter(prefix="/api", tags=["operations"])
 
+_OVERVIEW_CACHE: dict[str, object] = {"key": None, "ts": 0.0, "payload": None}
+_OVERVIEW_TTL_SEC = 120.0
+
+
+def invalidate_overview_cache() -> None:
+    _OVERVIEW_CACHE["key"] = None
+    _OVERVIEW_CACHE["ts"] = 0.0
+    _OVERVIEW_CACHE["payload"] = None
+
 
 class DispatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -40,6 +50,16 @@ class TaskUpdateRequest(BaseModel):
 def get_overview(session: Session = Depends(get_session)) -> dict:
     now = get_clock().now()
     scenario = get_scenario_state()
+    cache_key = (now.isoformat(), scenario.active_name, scenario.inflow_multiplier, scenario.demand_multiplier)
+    if (
+        _OVERVIEW_CACHE["key"] == cache_key
+        and _OVERVIEW_CACHE["payload"] is not None
+        and (time.monotonic() - float(_OVERVIEW_CACHE["ts"])) < _OVERVIEW_TTL_SEC
+    ):
+        cached = dict(_OVERVIEW_CACHE["payload"])  # type: ignore[arg-type]
+        cached["clock"] = get_clock().snapshot().to_dict()
+        return cached
+
     detect_and_sync_alerts(session)
     shortages = compute_all_shortages(
         session,
@@ -125,7 +145,7 @@ def get_overview(session: Session = Depends(get_session)) -> dict:
         )
     zone_rows.sort(key=lambda r: (sev_rank.get(r["status"], 9), r["priority"], r["id"]))
 
-    return {
+    payload = {
         "clock": get_clock().snapshot().to_dict(),
         "scenario": scenario.active_name,
         "simulated_data": True,
@@ -153,6 +173,10 @@ def get_overview(session: Session = Depends(get_session)) -> dict:
         if latest_plan
         else None,
     }
+    _OVERVIEW_CACHE["key"] = cache_key
+    _OVERVIEW_CACHE["ts"] = time.monotonic()
+    _OVERVIEW_CACHE["payload"] = payload
+    return payload
 
 
 @router.post("/alerts/{alert_id}/dispatch")
@@ -191,6 +215,7 @@ def dispatch_alert(
         )
     )
     session.commit()
+    invalidate_overview_cache()
     session.refresh(task)
     return {
         "task_id": task.id,
@@ -271,6 +296,7 @@ def update_task(
         )
     )
     session.commit()
+    invalidate_overview_cache()
     return {
         "id": task.id,
         "status": task.status,
@@ -290,7 +316,9 @@ def run_scenario(name: str, session: Session = Depends(get_session)) -> dict:
                 "how_to_fix": f"Use one of: {', '.join(SCENARIO_NAMES)}.",
             },
         )
-    return apply_scenario(session, name)
+    result = apply_scenario(session, name)
+    invalidate_overview_cache()
+    return result
 
 
 @router.get("/audit")
