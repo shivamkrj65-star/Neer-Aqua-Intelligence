@@ -20,13 +20,15 @@ interface QueuedUpdate {
 const touchBtn: React.CSSProperties = {
   ...secondaryBtnStyle,
   minHeight: '44px',
-  padding: '8px 14px',
+  padding: '8px 16px',
+  flex: 1,
 };
 
 const touchPrimaryBtn: React.CSSProperties = {
   ...primaryBtnStyle,
   minHeight: '44px',
-  padding: '8px 14px',
+  padding: '8px 16px',
+  flex: 1,
 };
 
 export function FieldScreen() {
@@ -41,7 +43,7 @@ export function FieldScreen() {
     mutationFn: ({ taskId, status, finding }: QueuedUpdate) =>
       updateTask(taskId, { status, finding }),
     onSuccess: () => {
-      setSyncMessage('Update sent.');
+      setSyncMessage('Update sent to control room.');
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
       queryClient.invalidateQueries({ queryKey: ['alerts'] });
       queryClient.invalidateQueries({ queryKey: ['overview'] });
@@ -69,7 +71,7 @@ export function FieldScreen() {
     for (const item of pending) {
       await updateTask(item.taskId, { status: item.status, finding: item.finding });
     }
-    setSyncMessage(`Sent ${pending.length} queued update(s).`);
+    setSyncMessage(`Synced ${pending.length} queued update(s).`);
     queryClient.invalidateQueries({ queryKey: ['tasks'] });
   };
 
@@ -79,11 +81,11 @@ export function FieldScreen() {
   const tasks = tasksQ.data?.tasks ?? [];
 
   return (
-    <div style={{ maxWidth: '640px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+    <div style={{ maxWidth: '580px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '14px' }}>
       <div>
-        <h2 style={{ fontSize: '22px', fontWeight: 700 }}>Field technician view</h2>
-        <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--muted)' }}>
-          Mobile-ready inspection list sorted by severity. Updates queue offline if connectivity drops.
+        <h2 style={{ fontSize: '20px', fontWeight: 700 }}>Field crew tasks</h2>
+        <p style={{ margin: '2px 0 0', fontSize: '13px', color: 'var(--muted)' }}>
+          One-handed mobile cards with 44px touch targets and automatic offline queuing.
         </p>
       </div>
 
@@ -91,9 +93,11 @@ export function FieldScreen() {
         <div
           role="status"
           style={{
-            padding: '12px',
-            border: '1px solid var(--watch)',
+            padding: '12px 14px',
+            border: '1px solid var(--watch-border)',
+            borderLeft: '4px solid var(--watch)',
             background: 'var(--watch-soft)',
+            borderRadius: 'var(--radius-panel)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -101,33 +105,47 @@ export function FieldScreen() {
             flexWrap: 'wrap',
           }}
         >
-          <strong>Waiting to send: {offlineQueue.length} update(s)</strong>
-          <button type="button" onClick={flushQueue} style={touchBtn}>
+          <strong style={{ fontSize: '13px' }}>Waiting to send: {offlineQueue.length} update(s)</strong>
+          <button type="button" onClick={flushQueue} style={secondaryBtnStyle}>
             Sync now
           </button>
         </div>
       )}
 
       {syncMessage && (
-        <p style={{ margin: 0, fontSize: '13px', color: 'var(--ok)', fontWeight: 600 }}>{syncMessage}</p>
+        <div
+          role="status"
+          style={{
+            padding: '10px 14px',
+            borderRadius: 'var(--radius-panel)',
+            border: '1px solid var(--ok-border)',
+            background: 'var(--ok-soft)',
+            color: 'var(--ok)',
+            fontSize: '13px',
+            fontWeight: 600,
+          }}
+        >
+          {syncMessage}
+        </div>
       )}
 
       {tasks.length === 0 ? (
-        <EmptyState text="No field tasks yet. Dispatch an alert from Overview or Zone Detail." />
+        <EmptyState text="No field tasks yet. Open any alert from Overview or Zone detail and click 'Send technician'." />
       ) : (
         tasks.map((t) => (
           <Panel
             key={t.id}
             title={`${t.zone_id ?? 'Zone'} · ${t.zone_name ?? 'Inspection'}`}
+            subtitle={`Assigned to ${t.assignee}`}
             action={<StatusBadge severity={t.severity} label={t.status.replace('_', ' ')} />}
           >
-            <p style={{ margin: '0 0 8px', fontSize: '14px' }}>
+            <div style={{ fontSize: '13px', color: 'var(--ink-secondary)', marginBottom: '12px' }}>
               Alert: <strong>{(t.alert_kind ?? 'issue').toUpperCase()}</strong>
               {t.evidence.estimated_loss_ml_per_day != null
-                ? ` · Estimated loss ${String(t.evidence.estimated_loss_ml_per_day)} ML/day`
+                ? ` · Est. loss ${String(t.evidence.estimated_loss_ml_per_day)} ML/day`
                 : ''}
-            </p>
-            <label htmlFor={`note-${t.id}`} style={{ fontSize: '13px', color: 'var(--muted)' }}>
+            </div>
+            <label htmlFor={`note-${t.id}`} className="micro-label">
               Finding note
             </label>
             <input
@@ -138,14 +156,15 @@ export function FieldScreen() {
               onChange={(e) => setNotes((prev) => ({ ...prev, [t.id]: e.target.value }))}
               style={{
                 width: '100%',
-                marginTop: '4px',
+                marginTop: '6px',
                 marginBottom: '12px',
-                padding: '10px',
+                padding: '10px 12px',
                 minHeight: '44px',
                 border: '1px solid var(--line)',
-                borderRadius: '4px',
+                borderRadius: '6px',
                 background: 'var(--paper)',
                 color: 'var(--ink)',
+                fontSize: '14px',
               }}
             />
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>

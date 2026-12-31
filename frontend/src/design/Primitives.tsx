@@ -3,11 +3,15 @@ import type { Severity } from '../lib/types';
 
 export function Panel({
   title,
+  subtitle,
   action,
+  padding = '18px',
   children,
 }: {
   title?: string;
+  subtitle?: string;
   action?: ReactNode;
+  padding?: string;
   children: ReactNode;
 }) {
   return (
@@ -15,8 +19,11 @@ export function Panel({
       style={{
         background: 'var(--surface)',
         border: '1px solid var(--line)',
-        borderRadius: '2px',
-        padding: '16px',
+        borderRadius: 'var(--radius-panel)',
+        boxShadow: 'var(--shadow-xs)',
+        display: 'flex',
+        flexDirection: 'column',
+        minWidth: 0,
       }}
     >
       {(title || action) && (
@@ -26,37 +33,37 @@ export function Panel({
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '12px',
-            marginBottom: '12px',
-            paddingBottom: '8px',
+            padding: '12px 18px',
             borderBottom: '1px solid var(--line)',
+            flexWrap: 'wrap',
           }}
         >
-          {title && (
-            <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--ink)' }}>{title}</h3>
-          )}
+          <div style={{ minWidth: 0 }}>
+            {title && (
+              <h3 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--ink)' }}>{title}</h3>
+            )}
+            {subtitle && (
+              <div style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '2px' }}>
+                {subtitle}
+              </div>
+            )}
+          </div>
           {action}
         </div>
       )}
-      {children}
+      <div style={{ padding, flex: 1, minWidth: 0 }}>{children}</div>
     </section>
   );
 }
 
-/** Pairs color + shape + word so color never carries meaning alone (SPEC.md §10.2). */
+/** Pairs color + geometric shape + word so color never carries meaning alone. */
 export function StatusBadge({ severity, label }: { severity: Severity; label?: string }) {
-  const color =
+  const palette =
     severity === 'critical'
-      ? 'var(--critical)'
+      ? { color: 'var(--critical)', bg: 'var(--critical-soft)', border: 'var(--critical-border)', defaultText: 'Critical' }
       : severity === 'watch'
-        ? 'var(--watch)'
-        : 'var(--ok)';
-  const bg =
-    severity === 'critical'
-      ? 'var(--critical-soft)'
-      : severity === 'watch'
-        ? 'var(--watch-soft)'
-        : 'var(--ok-soft)';
-  const text = label ?? (severity === 'critical' ? 'Critical' : severity === 'watch' ? 'Watch' : 'Normal');
+        ? { color: 'var(--watch)', bg: 'var(--watch-soft)', border: 'var(--watch-border)', defaultText: 'Watch' }
+        : { color: 'var(--ok)', bg: 'var(--ok-soft)', border: 'var(--ok-border)', defaultText: 'Normal' };
 
   return (
     <span
@@ -65,27 +72,30 @@ export function StatusBadge({ severity, label }: { severity: Severity; label?: s
         alignItems: 'center',
         gap: '6px',
         padding: '2px 8px',
-        borderRadius: '2px',
-        border: `1px solid ${color}`,
-        background: bg,
-        color,
-        fontSize: '13px',
+        borderRadius: 'var(--radius-pill)',
+        border: `1px solid ${palette.border}`,
+        background: palette.bg,
+        color: palette.color,
+        fontSize: '12px',
         fontWeight: 600,
+        letterSpacing: '0.01em',
         whiteSpace: 'nowrap',
+        lineHeight: 1.4,
       }}
     >
       <span
         aria-hidden="true"
         style={{
-          width: '8px',
-          height: '8px',
-          background: color,
-          borderRadius: severity === 'normal' ? '999px' : '0px',
+          width: '7px',
+          height: '7px',
+          background: palette.color,
+          borderRadius: severity === 'normal' ? '999px' : '1px',
           transform: severity === 'watch' ? 'rotate(45deg)' : undefined,
           display: 'inline-block',
+          flexShrink: 0,
         }}
       />
-      {text}
+      {label ?? palette.defaultText}
     </span>
   );
 }
@@ -107,10 +117,13 @@ export function ErrorBanner({
         gap: '12px',
         padding: '12px 16px',
         background: 'var(--critical-soft)',
-        border: '1px solid var(--critical)',
-        borderRadius: '2px',
+        border: '1px solid var(--critical-border)',
+        borderLeft: '3px solid var(--critical)',
+        borderRadius: 'var(--radius-panel)',
         color: 'var(--critical)',
         flexWrap: 'wrap',
+        fontSize: '13px',
+        fontWeight: 500,
       }}
     >
       <span>{message}</span>
@@ -119,14 +132,9 @@ export function ErrorBanner({
           type="button"
           onClick={onRetry}
           style={{
-            padding: '4px 12px',
-            borderRadius: '6px',
-            border: '1px solid var(--critical)',
-            background: 'var(--surface)',
+            ...secondaryBtnStyle,
+            borderColor: 'var(--critical-border)',
             color: 'var(--critical)',
-            cursor: 'pointer',
-            fontSize: '13px',
-            fontWeight: 600,
           }}
         >
           Try again
@@ -141,10 +149,13 @@ export function EmptyState({ text }: { text: string }) {
     <p
       style={{
         margin: 0,
-        padding: '16px',
-        border: '1px dashed var(--line)',
+        padding: '20px 16px',
+        border: '1px dashed var(--line-strong)',
+        borderRadius: 'var(--radius-panel)',
         color: 'var(--muted)',
         fontSize: '13px',
+        textAlign: 'center',
+        background: 'var(--paper)',
       }}
     >
       {text}
@@ -159,17 +170,21 @@ export function LoadingBlock({ height = 160 }: { height?: number }) {
       aria-label="Loading data"
       style={{
         height: `${height}px`,
-        background: 'var(--paper)',
+        background: 'var(--paper-subtle)',
         border: '1px solid var(--line)',
-        borderRadius: '2px',
+        borderRadius: 'var(--radius-panel)',
       }}
     />
   );
 }
 
 export const primaryBtnStyle: React.CSSProperties = {
-  padding: '6px 14px',
-  borderRadius: '6px',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: '6px',
+  padding: '7px 14px',
+  borderRadius: 'var(--radius-control)',
   border: '1px solid var(--water)',
   background: 'var(--water)',
   color: '#FFFFFF',
@@ -177,11 +192,17 @@ export const primaryBtnStyle: React.CSSProperties = {
   fontWeight: 600,
   cursor: 'pointer',
   minHeight: '36px',
+  boxShadow: 'var(--shadow-xs)',
+  whiteSpace: 'nowrap',
 };
 
 export const secondaryBtnStyle: React.CSSProperties = {
-  padding: '6px 12px',
-  borderRadius: '6px',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: '6px',
+  padding: '7px 12px',
+  borderRadius: 'var(--radius-control)',
   border: '1px solid var(--line)',
   background: 'var(--surface)',
   color: 'var(--ink)',
@@ -189,4 +210,5 @@ export const secondaryBtnStyle: React.CSSProperties = {
   fontWeight: 600,
   cursor: 'pointer',
   minHeight: '36px',
+  whiteSpace: 'nowrap',
 };

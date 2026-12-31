@@ -78,9 +78,9 @@ export function PlanScreen({
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
         <div>
-          <h2 style={{ fontSize: '22px', fontWeight: 700 }}>Distribution plan</h2>
-          <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--muted)' }}>
-            Priority 1 full demand, fairness floor 70 LPCD (demo assumption), proportional sharing for P2/P3.
+          <h2 style={{ fontSize: '20px', fontWeight: 700 }}>Today’s water allocation</h2>
+          <p style={{ margin: '2px 0 0', fontSize: '13px', color: 'var(--muted)' }}>
+            Priority 1 full demand → 70 LPCD fairness floor (demo assumption) → proportional share for P2/P3.
           </p>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -101,6 +101,7 @@ export function PlanScreen({
         <>
           <Panel
             title={`Plan #${plan.id} · ${plan.date}`}
+            subtitle="Releasable supply vs. forecast demand across both reservoirs"
             action={
               <StatusBadge
                 severity={plan.status === 'approved' ? 'normal' : plan.status === 'rejected' ? 'critical' : 'watch'}
@@ -108,36 +109,77 @@ export function PlanScreen({
               />
             }
           >
-            <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap', fontSize: '14px' }}>
-              <div>
-                <div style={{ color: 'var(--muted)', fontSize: '13px' }}>Releasable today</div>
-                <strong className="tabular-nums" style={{ fontSize: '22px' }}>{plan.total_releasable_ml.toFixed(2)} ML</strong>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '16px' }}>
+              <div style={{ paddingLeft: '12px', borderLeft: '2px solid var(--water)' }}>
+                <div className="micro-label">Releasable today</div>
+                <div className="tabular-nums" style={{ fontSize: '24px', fontWeight: 700, marginTop: '2px' }}>
+                  {plan.total_releasable_ml.toFixed(2)} <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--muted)' }}>ML</span>
+                </div>
               </div>
-              <div>
-                <div style={{ color: 'var(--muted)', fontSize: '13px' }}>Forecast demand</div>
-                <strong className="tabular-nums" style={{ fontSize: '22px' }}>{plan.total_demand_ml.toFixed(2)} ML</strong>
+              <div style={{ paddingLeft: '12px', borderLeft: '2px solid var(--line-strong)' }}>
+                <div className="micro-label">Forecast demand</div>
+                <div className="tabular-nums" style={{ fontSize: '24px', fontWeight: 700, marginTop: '2px' }}>
+                  {plan.total_demand_ml.toFixed(2)} <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--muted)' }}>ML</span>
+                </div>
               </div>
-              <div>
-                <div style={{ color: 'var(--muted)', fontSize: '13px' }}>Allocated</div>
-                <strong className="tabular-nums" style={{ fontSize: '22px' }}>{plan.total_allocated_ml.toFixed(2)} ML</strong>
+              <div style={{ paddingLeft: '12px', borderLeft: '2px solid var(--ok)' }}>
+                <div className="micro-label">Allocated</div>
+                <div className="tabular-nums" style={{ fontSize: '24px', fontWeight: 700, marginTop: '2px' }}>
+                  {plan.total_allocated_ml.toFixed(2)} <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--muted)' }}>ML</span>
+                </div>
               </div>
-              <div>
-                <div style={{ color: 'var(--muted)', fontSize: '13px' }}>Gap</div>
-                <strong className="tabular-nums" style={{ fontSize: '22px', color: plan.gap_ml > 0 ? 'var(--critical)' : 'var(--ok)' }}>
-                  {plan.gap_ml.toFixed(2)} ML
-                </strong>
+              <div style={{ paddingLeft: '12px', borderLeft: `2px solid ${plan.gap_ml > 0 ? 'var(--critical)' : 'var(--ok)'}` }}>
+                <div className="micro-label">Shortfall gap</div>
+                <div
+                  className="tabular-nums"
+                  style={{ fontSize: '24px', fontWeight: 700, marginTop: '2px', color: plan.gap_ml > 0 ? 'var(--critical)' : 'var(--ok)' }}
+                >
+                  {plan.gap_ml.toFixed(2)} <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--muted)' }}>ML</span>
+                </div>
               </div>
             </div>
 
             {plan.status === 'approved' && plan.decided_at && (
-              <p style={{ margin: '12px 0 0', color: 'var(--ok)', fontWeight: 600 }}>
+              <div
+                role="status"
+                style={{
+                  marginTop: '14px',
+                  padding: '10px 14px',
+                  borderRadius: 'var(--radius-panel)',
+                  border: '1px solid var(--ok-border)',
+                  background: 'var(--ok-soft)',
+                  color: 'var(--ok)',
+                  fontWeight: 600,
+                  fontSize: '13px',
+                }}
+              >
                 Plan approved by {plan.decided_by ?? 'operator'} at {plan.decided_at.slice(0, 16).replace('T', ' ')}. Resident supply times updated.
-              </p>
+              </div>
             )}
           </Panel>
 
-          <Panel title="Allocations by zone">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <Panel
+            title="Allocations by zone"
+            action={
+              <div style={{ display: 'flex', gap: '12px', fontSize: '11.5px', color: 'var(--muted)', flexWrap: 'wrap' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                  <span style={{ width: '10px', height: '8px', background: 'var(--water)', display: 'inline-block', borderRadius: '1px' }} />
+                  Allocated
+                </span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                  <span style={{ width: '2px', height: '12px', background: 'var(--ink)', display: 'inline-block' }} />
+                  Fairness floor
+                </span>
+                {compareEqual && (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                    <span style={{ width: '2px', height: '12px', background: 'var(--watch)', display: 'inline-block' }} />
+                    Equal % cut
+                  </span>
+                )}
+              </div>
+            }
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {plan.allocations.map((row) => {
                 const isOpen = expanded === row.zone_id;
                 const val = editValues[row.zone_id] ?? row.allocated_ml;
@@ -151,35 +193,61 @@ export function PlanScreen({
                     key={row.zone_id}
                     style={{
                       border: '1px solid var(--line)',
-                      borderRadius: '2px',
-                      padding: '12px',
+                      borderRadius: 'var(--radius-panel)',
+                      padding: '12px 14px',
+                      background: 'var(--paper)',
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-                      <div>
-                        <strong>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <strong style={{ fontSize: '14px' }}>
                           {row.zone_id} · {row.name}
-                        </strong>{' '}
-                        <span style={{ color: 'var(--muted)', fontSize: '13px' }}>
-                          P{row.priority} · {row.source_id} · {row.lpcd_received != null ? `${row.lpcd_received} LPCD` : ''}
+                        </strong>
+                        <span
+                          style={{
+                            padding: '1px 6px',
+                            borderRadius: '4px',
+                            border: '1px solid var(--line)',
+                            background: 'var(--surface)',
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            color: row.priority === 1 ? 'var(--water)' : 'var(--muted)',
+                          }}
+                        >
+                          P{row.priority} · {row.source_id}
                         </span>
+                        {row.lpcd_received != null && (
+                          <span className="tabular-nums" style={{ fontSize: '12px', color: 'var(--muted)' }}>
+                            {row.lpcd_received} LPCD
+                          </span>
+                        )}
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span className="tabular-nums" style={{ fontWeight: 600 }}>
-                          {row.allocated_ml.toFixed(2)} / {row.demand_ml.toFixed(2)} ML ({row.pct_of_demand.toFixed(0)}%)
+                        <span className="tabular-nums" style={{ fontWeight: 700, fontSize: '13.5px' }}>
+                          {row.allocated_ml.toFixed(2)} / {row.demand_ml.toFixed(2)} ML
+                          <span style={{ color: 'var(--muted)', fontWeight: 500 }}> ({row.pct_of_demand.toFixed(0)}%)</span>
                         </span>
                         <button
                           type="button"
                           onClick={() => setExpanded(isOpen ? null : row.zone_id)}
-                          style={secondaryBtnStyle}
+                          style={{ ...secondaryBtnStyle, minHeight: '30px', padding: '4px 10px', fontSize: '12px' }}
                         >
-                          {isOpen ? 'Hide reasons' : 'Why?'}
+                          {isOpen ? 'Hide why' : 'Why?'}
                         </button>
                       </div>
                     </div>
 
-                    {/* Horizontal bar: demand track, allocated fill, floor tick */}
-                    <div style={{ position: 'relative', height: '16px', background: 'var(--paper)', border: '1px solid var(--line)', marginTop: '8px' }}>
+                    {/* Bullet bar */}
+                    <div
+                      style={{
+                        position: 'relative',
+                        height: '14px',
+                        background: 'var(--surface)',
+                        border: '1px solid var(--line)',
+                        borderRadius: '2px',
+                        marginTop: '10px',
+                      }}
+                    >
                       <div
                         style={{
                           height: '100%',
@@ -192,8 +260,8 @@ export function PlanScreen({
                         title={`Fairness floor: ${row.floor_ml.toFixed(2)} ML`}
                         style={{
                           position: 'absolute',
-                          top: '-2px',
-                          bottom: '-2px',
+                          top: '-3px',
+                          bottom: '-3px',
                           left: `${floorPct}%`,
                           width: '2px',
                           background: 'var(--ink)',
@@ -204,36 +272,36 @@ export function PlanScreen({
                           title={`Equal % cut: ${row.equal_cut_ml.toFixed(2)} ML`}
                           style={{
                             position: 'absolute',
-                            top: '-2px',
-                            bottom: '-2px',
+                            top: '-3px',
+                            bottom: '-3px',
                             left: `${eqPct}%`,
-                            width: '2px',
+                            width: '2.5px',
                             background: 'var(--watch)',
                           }}
                         />
                       )}
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: 'var(--muted)', marginTop: '6px', flexWrap: 'wrap', gap: '8px' }}>
-                      <span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--muted)', marginTop: '6px', flexWrap: 'wrap', gap: '8px' }}>
+                      <span className="tabular-nums">
                         Floor: {row.floor_ml.toFixed(2)} ML
                         {compareEqual ? ` · Equal cut: ${row.equal_cut_ml.toFixed(2)} ML` : ''}
                       </span>
-                      <span>
-                        {row.windows.map((w) => `${w.label} ${w.start_hour}–${w.end_hour}`).join(' · ')}
+                      <span className="tabular-nums" style={{ fontWeight: 500, color: 'var(--ink-secondary)' }}>
+                        {row.windows.map((w) => `${w.label} ${w.start_hour}–${w.end_hour}`).join('  ·  ')}
                       </span>
                     </div>
 
                     {isOpen && (
                       <div style={{ marginTop: '10px', paddingTop: '10px', borderTop: '1px solid var(--line)' }}>
-                        <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '13px' }}>
+                        <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '13px', color: 'var(--ink-secondary)' }}>
                           {row.reasons.map((reason, idx) => (
                             <li key={idx}>{reason}</li>
                           ))}
                         </ul>
                         {plan.status === 'draft' && (
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '10px', flexWrap: 'wrap' }}>
-                            <label htmlFor={`slider-${row.zone_id}`} style={{ fontSize: '13px' }}>
+                            <label htmlFor={`slider-${row.zone_id}`} style={{ fontSize: '12.5px', fontWeight: 600 }}>
                               Adjust (ML):
                             </label>
                             <input
@@ -252,14 +320,29 @@ export function PlanScreen({
                               step={0.1}
                               value={val}
                               onChange={(e) => setEditValues((prev) => ({ ...prev, [row.zone_id]: Number(e.target.value) }))}
-                              style={{ width: '76px', padding: '4px 6px', border: '1px solid var(--line)', borderRadius: '4px' }}
+                              className="tabular-nums"
+                              style={{
+                                width: '74px',
+                                padding: '5px 8px',
+                                border: '1px solid var(--line)',
+                                borderRadius: '6px',
+                                background: 'var(--surface)',
+                                color: 'var(--ink)',
+                              }}
                             />
                             <input
                               type="text"
                               placeholder="Note (required below floor)"
                               value={editNote}
                               onChange={(e) => setEditNote(e.target.value)}
-                              style={{ padding: '4px 8px', border: '1px solid var(--line)', borderRadius: '4px', minWidth: '180px' }}
+                              style={{
+                                padding: '5px 10px',
+                                border: '1px solid var(--line)',
+                                borderRadius: '6px',
+                                minWidth: '180px',
+                                background: 'var(--surface)',
+                                color: 'var(--ink)',
+                              }}
                             />
                             <button
                               type="button"
@@ -278,17 +361,17 @@ export function PlanScreen({
             </div>
           </Panel>
 
-          {/* Approval controls */}
+          {/* Decision controls */}
           {plan.status === 'draft' && (
-            <Panel title="Decision">
-              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <Panel title="Human approval" subtitle="Every approval or rejection is written to the audit log.">
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
                 {!confirmApprove ? (
                   <button type="button" onClick={() => setConfirmApprove(true)} style={primaryBtnStyle}>
                     Approve plan
                   </button>
                 ) : (
                   <>
-                    <span style={{ fontWeight: 600 }}>Confirm approval and publish supply times?</span>
+                    <span style={{ fontWeight: 600, fontSize: '13px' }}>Confirm approval and publish supply times?</span>
                     <button type="button" onClick={() => approveMut.mutate()} disabled={approveMut.isPending} style={primaryBtnStyle}>
                       {approveMut.isPending ? 'Approving…' : 'Confirm approve'}
                     </button>
@@ -310,7 +393,15 @@ export function PlanScreen({
                     placeholder="Reason for rejecting this plan"
                     value={rejectNote}
                     onChange={(e) => setRejectNote(e.target.value)}
-                    style={{ flex: 1, minWidth: '220px', padding: '6px 10px', border: '1px solid var(--line)', borderRadius: '4px' }}
+                    style={{
+                      flex: 1,
+                      minWidth: '220px',
+                      padding: '7px 10px',
+                      border: '1px solid var(--line)',
+                      borderRadius: '6px',
+                      background: 'var(--paper)',
+                      color: 'var(--ink)',
+                    }}
                   />
                   <button
                     type="button"

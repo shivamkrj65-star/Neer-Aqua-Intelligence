@@ -1,46 +1,54 @@
-/* Neer design tokens — single source of truth (SPEC.md §10) */
+/* Neer design tokens — Swiss civic hydro-utility aesthetic */
 
 :root {
-  /* Light theme */
-  --paper: #F5F8F9;
+  /* Light theme — crisp slate paper, pure white instrument panels */
+  --paper: #F2F5F7;
+  --paper-subtle: #E9EFF2;
   --surface: #FFFFFF;
-  --ink: #10242E;
-  --muted: #52666F;
-  --line: #C9D6DB;
-  --water: #0B6E8A;
-  --water-soft: #E5F1F5;
-  --watch: #8A5A00;
-  --watch-soft: #FBF3E4;
+  --surface-hover: #F7FAFB;
+  --ink: #0C1E26;
+  --ink-secondary: #334954;
+  --muted: #586F7A;
+  --line: #CFDCE2;
+  --line-strong: #A9BEC8;
+
+  /* Brand & semantic */
+  --water: #0A6B8A;
+  --water-hover: #08556E;
+  --water-soft: #E4F1F6;
+  --water-mid: #73B3C7;
+  --watch: #945B00;
+  --watch-soft: #FDF3DF;
+  --watch-border: #E5C17B;
   --critical: #B3261E;
   --critical-soft: #FCECEB;
-  --ok: #2C6E49;
-  --ok-soft: #E7F3EC;
+  --critical-border: #E8ABA7;
+  --ok: #1F6B45;
+  --ok-soft: #E6F4EC;
+  --ok-border: #9DD1B5;
 
-  /* Typography — local fallbacks keep the app usable offline */
-  --font-display: "Archivo", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-body: "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
+  /* Sidebar (calm deep slate rail anchors the instrument feel) */
+  --rail-bg: #0D1F28;
+  --rail-surface: #142B36;
+  --rail-border: #1F3D4B;
+  --rail-ink: #E6EEF2;
+  --rail-muted: #8FA8B5;
+  --rail-accent: #52BBD8;
+
+  /* Typography — local system fallbacks keep offline mode spotless */
+  --font-display: "Archivo", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-body: "Source Sans 3", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
   --font-hi: "Noto Sans Devanagari", "Nirmala UI", sans-serif;
 
-  /* Type scale */
-  --text-xs: 13px;
-  --text-sm: 15px;
-  --text-md: 17px;
-  --text-lg: 22px;
-  --text-xl: 28px;
-  --text-2xl: 40px;
+  /* Elevation (restrained hairline depth, no heavy shadows) */
+  --shadow-xs: 0 1px 2px rgba(12, 30, 38, 0.04);
+  --shadow-sm: 0 2px 6px rgba(12, 30, 38, 0.06);
 
-  /* Spacing (8px grid) */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
-
-  /* Shape */
-  --radius-panel: 2px;
+  /* Radii */
+  --radius-panel: 4px;
   --radius-control: 6px;
+  --radius-pill: 999px;
 
   /* Motion */
   --motion-fast: 150ms;
@@ -48,19 +56,39 @@
 }
 
 [data-theme="dark"] {
-  --paper: #0D1920;
-  --surface: #14252E;
-  --ink: #E8F0F3;
-  --muted: #9CB2BC;
-  --line: #2C434F;
-  --water: #5EC2DC;
-  --water-soft: #133442;
+  --paper: #0A151B;
+  --paper-subtle: #102029;
+  --surface: #12242E;
+  --surface-hover: #172E3A;
+  --ink: #EAF2F6;
+  --ink-secondary: #C2D4DD;
+  --muted: #8FA8B5;
+  --line: #233C49;
+  --line-strong: #375768;
+
+  --water: #56BDD9;
+  --water-hover: #78CEE4;
+  --water-soft: #103240;
+  --water-mid: #2C8199;
   --watch: #F0B654;
-  --watch-soft: #352811;
+  --watch-soft: #2E2310;
+  --watch-border: #6D511E;
   --critical: #F28B82;
-  --critical-soft: #3A1C1B;
+  --critical-soft: #361918;
+  --critical-border: #763330;
   --ok: #78C89B;
-  --ok-soft: #163024;
+  --ok-soft: #122E21;
+  --ok-border: #2A6346;
+
+  --rail-bg: #071015;
+  --rail-surface: #0F1F28;
+  --rail-border: #1C3542;
+  --rail-ink: #EAF2F6;
+  --rail-muted: #7F9AA8;
+  --rail-accent: #56BDD9;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.32);
 }
 
 * {
@@ -74,22 +102,143 @@ body {
   background-color: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: var(--text-sm);
+  font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
-h1,
-h2,
-h3,
-h4 {
+h1, h2, h3, h4 {
   font-family: var(--font-display);
   margin: 0;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+}
+
+button, input, select {
+  font-family: inherit;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.micro-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Shell layout: anchored left rail on desktop, clean top/nav on mobile */
+.neer-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.neer-rail {
+  width: 224px;
+  flex-shrink: 0;
+  background: var(--rail-bg);
+  color: var(--rail-ink);
+  border-right: 1px solid var(--rail-border);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.neer-main-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.neer-topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.neer-content {
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 20px 24px 40px;
+}
+
+.neer-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(330px, 1fr) minmax(420px, 1.45fr) minmax(260px, 0.85fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.neer-table-row {
+  transition: background-color var(--motion-fast) ease;
+}
+
+.neer-table-row:hover {
+  background-color: var(--surface-hover);
+}
+
+.neer-zone-node:hover rect {
+  stroke-width: 2.5px;
+}
+
+.neer-pipe-flow {
+  stroke-dasharray: 6 6;
+  animation: neer-flow 2.4s linear infinite;
+}
+
+@keyframes neer-flow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.neer-mobile-nav {
+  display: none;
+}
+
+@media (max-width: 1180px) {
+  .neer-overview-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .neer-overview-grid > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 820px) {
+  .neer-rail {
+    display: none;
+  }
+  .neer-mobile-nav {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 8px 12px;
+    background: var(--rail-bg);
+    border-bottom: 1px solid var(--rail-border);
+  }
+  .neer-topbar {
+    padding: 10px 14px;
+  }
+  .neer-content {
+    padding: 14px 12px 32px;
+  }
+  .neer-overview-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .skip-link {
@@ -97,14 +246,15 @@ h4 {
   left: -9999px;
   top: 0;
   background: var(--water);
-  color: var(--surface);
-  padding: var(--space-2) var(--space-4);
+  color: #FFFFFF;
+  padding: 8px 16px;
   z-index: 100;
+  border-radius: 0 0 6px 0;
 }
 
 .skip-link:focus {
-  left: var(--space-2);
-  top: var(--space-2);
+  left: 0;
+  top: 0;
 }
 
 :focus-visible {
@@ -112,11 +262,16 @@ h4 {
   outline-offset: 2px;
 }
 
+input[type="range"] {
+  accent-color: var(--water);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+  .neer-pipe-flow {
+    animation: none;
   }
 }

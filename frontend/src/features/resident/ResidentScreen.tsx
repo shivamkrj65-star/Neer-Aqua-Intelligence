@@ -15,10 +15,11 @@ const ZONE_NAMES_HI: Record<string, string> = {
 
 const COPY = {
   en: {
+    eyebrow: 'Citizen water bulletin',
     title: 'Today’s water supply',
     pickZone: 'Choose your area',
-    morning: 'Morning',
-    evening: 'Evening',
+    morning: 'Morning window',
+    evening: 'Evening window',
     noCut: 'Normal supply expected today.',
     cutNote: 'Supply is slightly reduced today to keep water available for everyone and the hospital.',
     tipsTitle: 'Three simple tips',
@@ -33,10 +34,11 @@ const COPY = {
     reported: 'Thank you. Your report is noted for the field team.',
   },
   hi: {
+    eyebrow: 'नागरिक जल सूचना',
     title: 'आज की पानी की आपूर्ति',
     pickZone: 'अपना क्षेत्र चुनें',
-    morning: 'सुबह',
-    evening: 'शाम',
+    morning: 'सुबह की आपूर्ति',
+    evening: 'शाम की आपूर्ति',
     noCut: 'आज सामान्य आपूर्ति की उम्मीद है।',
     cutNote: 'सभी घरों और अस्पताल के लिए पानी बचाने हेतु आज आपूर्ति थोड़ी कम है।',
     tipsTitle: 'तीन सरल सुझाव',
@@ -75,7 +77,7 @@ export function ResidentScreen({
   return (
     <div
       style={{
-        maxWidth: '480px',
+        maxWidth: '460px',
         margin: '0 auto',
         display: 'flex',
         flexDirection: 'column',
@@ -83,20 +85,48 @@ export function ResidentScreen({
         fontFamily: lang === 'hi' ? 'var(--font-hi)' : 'var(--font-body)',
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-        <h2 style={{ fontSize: '22px', fontWeight: 700 }}>{t.title}</h2>
-        <div style={{ display: 'flex', gap: '6px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '10px', flexWrap: 'wrap' }}>
+        <div>
+          <div className="micro-label">{t.eyebrow}</div>
+          <h2 style={{ fontSize: '22px', fontWeight: 700, marginTop: '2px' }}>{t.title}</h2>
+        </div>
+        <div
+          style={{
+            display: 'inline-flex',
+            padding: '2px',
+            borderRadius: '6px',
+            border: '1px solid var(--line)',
+            background: 'var(--paper-subtle)',
+            gap: '2px',
+          }}
+        >
           <button
             type="button"
             onClick={() => setLang('en')}
-            style={lang === 'en' ? primaryBtnStyle : secondaryBtnStyle}
+            style={{
+              ...(lang === 'en' ? primaryBtnStyle : secondaryBtnStyle),
+              minHeight: '30px',
+              padding: '4px 10px',
+              fontSize: '12px',
+              border: 'none',
+              background: lang === 'en' ? 'var(--water)' : 'transparent',
+              color: lang === 'en' ? '#FFFFFF' : 'var(--ink)',
+            }}
           >
             English
           </button>
           <button
             type="button"
             onClick={() => setLang('hi')}
-            style={lang === 'hi' ? primaryBtnStyle : secondaryBtnStyle}
+            style={{
+              ...(lang === 'hi' ? primaryBtnStyle : secondaryBtnStyle),
+              minHeight: '30px',
+              padding: '4px 10px',
+              fontSize: '12px',
+              border: 'none',
+              background: lang === 'hi' ? 'var(--water)' : 'transparent',
+              color: lang === 'hi' ? '#FFFFFF' : 'var(--ink)',
+            }}
           >
             हिन्दी
           </button>
@@ -104,7 +134,7 @@ export function ResidentScreen({
       </div>
 
       <Panel>
-        <label htmlFor="resident-zone" style={{ display: 'block', fontSize: '13px', color: 'var(--muted)', marginBottom: '6px' }}>
+        <label htmlFor="resident-zone" className="micro-label" style={{ display: 'block', marginBottom: '6px' }}>
           {t.pickZone}
         </label>
         <select
@@ -113,10 +143,11 @@ export function ResidentScreen({
           onChange={(e) => setZoneId(e.target.value)}
           style={{
             width: '100%',
-            padding: '10px',
+            padding: '10px 12px',
             minHeight: '44px',
             fontSize: '15px',
-            border: '1px solid var(--line)',
+            fontWeight: 600,
+            border: '1px solid var(--line-strong)',
             borderRadius: '6px',
             background: 'var(--paper)',
             color: 'var(--ink)',
@@ -129,44 +160,63 @@ export function ResidentScreen({
           ))}
         </select>
 
-        <div style={{ marginTop: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div style={{ marginTop: '18px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
           {windows.map((w) => (
             <div
               key={w.label}
               style={{
-                padding: '14px',
+                padding: '16px 18px',
                 border: '1px solid var(--line)',
+                borderLeft: '4px solid var(--water)',
                 background: 'var(--water-soft)',
-                borderRadius: '2px',
+                borderRadius: 'var(--radius-panel)',
               }}
             >
-              <div style={{ fontSize: '13px', color: 'var(--muted)', fontWeight: 600 }}>
+              <div className="micro-label" style={{ color: 'var(--water)' }}>
                 {w.label === 'Morning' ? t.morning : t.evening}
               </div>
-              <div className="tabular-nums" style={{ fontSize: '28px', fontWeight: 700, color: 'var(--ink)' }}>
+              <div className="tabular-nums" style={{ fontSize: '30px', fontWeight: 700, color: 'var(--ink)', lineHeight: 1.25, marginTop: '2px' }}>
                 {w.start_hour} – {w.end_hour}
               </div>
             </div>
           ))}
         </div>
 
-        <div style={{ marginTop: '14px' }}>
-          <StatusBadge severity={isCut ? 'watch' : 'normal'} label={isCut ? (lang === 'hi' ? 'आपूर्ति कम' : 'Reduced supply') : (lang === 'hi' ? 'सामान्य' : 'Normal')} />
-          <p style={{ margin: '8px 0 0', fontSize: '15px' }}>{isCut ? t.cutNote : t.noCut}</p>
+        <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '1px solid var(--line)' }}>
+          <StatusBadge
+            severity={isCut ? 'watch' : 'normal'}
+            label={isCut ? (lang === 'hi' ? 'आपूर्ति कम' : 'Reduced supply') : (lang === 'hi' ? 'सामान्य' : 'Normal supply')}
+          />
+          <p style={{ margin: '8px 0 0', fontSize: '15px', color: 'var(--ink-secondary)' }}>
+            {isCut ? t.cutNote : t.noCut}
+          </p>
         </div>
       </Panel>
 
       <Panel title={t.tipsTitle}>
-        <ul style={{ margin: 0, paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '15px' }}>
+        <ol style={{ margin: 0, paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '14.5px', color: 'var(--ink-secondary)' }}>
           {t.tips.map((tip, idx) => (
             <li key={idx}>{tip}</li>
           ))}
-        </ul>
+        </ol>
       </Panel>
 
       <Panel title={t.reportTitle}>
         {reported ? (
-          <p style={{ margin: 0, color: 'var(--ok)', fontWeight: 600 }}>{t.reported}</p>
+          <div
+            role="status"
+            style={{
+              padding: '12px',
+              background: 'var(--ok-soft)',
+              border: '1px solid var(--ok-border)',
+              borderRadius: 'var(--radius-panel)',
+              color: 'var(--ok)',
+              fontWeight: 600,
+              fontSize: '14px',
+            }}
+          >
+            {t.reported}
+          </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <input
@@ -176,12 +226,13 @@ export function ResidentScreen({
               onChange={(e) => setLocationText(e.target.value)}
               style={{
                 width: '100%',
-                padding: '10px',
+                padding: '10px 12px',
                 minHeight: '44px',
                 border: '1px solid var(--line)',
                 borderRadius: '6px',
                 background: 'var(--paper)',
                 color: 'var(--ink)',
+                fontSize: '14px',
               }}
             />
             <button
@@ -191,7 +242,7 @@ export function ResidentScreen({
                 setReported(true);
                 setLocationText('');
               }}
-              style={primaryBtnStyle}
+              style={{ ...primaryBtnStyle, minHeight: '44px' }}
             >
               {t.reportBtn}
             </button>
