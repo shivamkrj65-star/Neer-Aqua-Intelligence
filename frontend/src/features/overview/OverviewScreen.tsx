@@ -150,7 +150,7 @@ export function OverviewScreen({
       {/* Upper stage: Staff gauges & Hydraulic schematic with IR toggle */}
       <div className="neer-overview-grid">
         <Panel title="Reservoir staff gauges" subtitle="Ruled level, dead storage & d14 uncertainty">
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(158px, 1fr))', gap: '12px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(225px, 1fr))', gap: '12px' }}>
             {data.sources.map((src) => (
               <StaffGauge key={src.source_id} source={src} />
             ))}

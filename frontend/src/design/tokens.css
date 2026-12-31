@@ -272,6 +272,12 @@ button, input, select {
   display: none;
 }
 
+[data-theme="high-contrast"] *,
+[data-theme="high-contrast"] *::before,
+[data-theme="high-contrast"] *::after {
+  transition: none !important;
+}
+
 .neer-aurora-1 {
   width: 56vw;
   height: 56vw;

@@ -85,7 +85,7 @@ export function FieldScreen() {
   const resolvedTasks = tasks.filter((t) => t.status === 'found_leak' || t.status === 'no_leak').length;
 
   return (
-    <div style={{ maxWidth: '820px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+    <div style={{ maxWidth: '980px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div>
         <h2 style={{ fontSize: '21px', fontWeight: 700 }}>Field operations</h2>
         <p style={{ margin: '2px 0 0', fontSize: '13px', color: 'var(--muted)' }}>
