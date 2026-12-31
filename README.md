@@ -1,4 +1,4 @@
-# Neer — Smart water management system
+# Neer -- Smart water management system
 
 Neer tells a city water operator which zone will run short, why, and exactly how to share the available water today.
 
