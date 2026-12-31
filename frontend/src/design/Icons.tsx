@@ -1,4 +1,4 @@
-/** Crisp 1.5px stroke monochrome SVG icons (zero emojis). */
+/** Crisp monochrome SVG icons for Aqua Intelligence (zero emojis). */
 
 interface IconProps {
   size?: number;
@@ -28,10 +28,10 @@ export function IconDroplet({ size = 18, color = 'currentColor' }: IconProps) {
 export function IconOverview({ size = 17, color = 'currentColor' }: IconProps) {
   return (
     <svg {...base(size, color)}>
-      <rect x="3" y="3" width="7" height="9" rx="1" />
-      <rect x="14" y="3" width="7" height="5" rx="1" />
-      <rect x="14" y="12" width="7" height="9" rx="1" />
-      <rect x="3" y="16" width="7" height="5" rx="1" />
+      <rect x="3" y="3" width="7" height="9" rx="1.5" />
+      <rect x="14" y="3" width="7" height="5" rx="1.5" />
+      <rect x="14" y="12" width="7" height="9" rx="1.5" />
+      <rect x="3" y="16" width="7" height="5" rx="1.5" />
     </svg>
   );
 }
@@ -50,15 +50,7 @@ export function IconPlan({ size = 17, color = 'currentColor' }: IconProps) {
 export function IconScenarios({ size = 17, color = 'currentColor' }: IconProps) {
   return (
     <svg {...base(size, color)}>
-      <path d="M4 21v-7" />
-      <path d="M4 10V3" />
-      <path d="M12 21v-9" />
-      <path d="M12 8V3" />
-      <path d="M20 21v-5" />
-      <path d="M20 12V3" />
-      <path d="M1 14h6" />
-      <path d="M9 8h6" />
-      <path d="M17 16h6" />
+      <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
     </svg>
   );
 }
@@ -135,6 +127,83 @@ export function IconMoon({ size = 15, color = 'currentColor' }: IconProps) {
   );
 }
 
+export function IconContrast({ size = 15, color = 'currentColor' }: IconProps) {
+  return (
+    <svg {...base(size, color)}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 3a9 9 0 0 1 0 18z" fill={color} />
+    </svg>
+  );
+}
+
+export function IconMonitor({ size = 15, color = 'currentColor' }: IconProps) {
+  return (
+    <svg {...base(size, color)}>
+      <rect x="2" y="3" width="20" height="14" rx="2" />
+      <line x1="8" y1="21" x2="16" y2="21" />
+      <line x1="12" y1="17" x2="12" y2="21" />
+    </svg>
+  );
+}
+
+export function IconExpand({ size = 14, color = 'currentColor' }: IconProps) {
+  return (
+    <svg {...base(size, color)}>
+      <polyline points="15 3 21 3 21 9" />
+      <polyline points="9 21 3 21 3 15" />
+      <line x1="21" y1="3" x2="14" y2="10" />
+      <line x1="3" y1="21" x2="10" y2="14" />
+    </svg>
+  );
+}
+
+export function IconClose({ size = 16, color = 'currentColor' }: IconProps) {
+  return (
+    <svg {...base(size, color)}>
+      <line x1="18" y1="6" x2="6" y2="18" />
+      <line x1="6" y1="6" x2="18" y2="18" />
+    </svg>
+  );
+}
+
+export function IconZoomIn({ size = 14, color = 'currentColor' }: IconProps) {
+  return (
+    <svg {...base(size, color)}>
+      <circle cx="11" cy="11" r="7" />
+      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      <line x1="11" y1="8" x2="11" y2="14" />
+      <line x1="8" y1="11" x2="14" y2="11" />
+    </svg>
+  );
+}
+
+export function IconZoomOut({ size = 14, color = 'currentColor' }: IconProps) {
+  return (
+    <svg {...base(size, color)}>
+      <circle cx="11" cy="11" r="7" />
+      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      <line x1="8" y1="11" x2="14" y2="11" />
+    </svg>
+  );
+}
+
+export function IconReset({ size = 14, color = 'currentColor' }: IconProps) {
+  return (
+    <svg {...base(size, color)}>
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <polyline points="3 3 3 8 8 8" />
+    </svg>
+  );
+}
+
+export function IconThermal({ size = 14, color = 'currentColor' }: IconProps) {
+  return (
+    <svg {...base(size, color)}>
+      <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" />
+    </svg>
+  );
+}
+
 export function IconArrowLeft({ size = 15, color = 'currentColor' }: IconProps) {
   return (
     <svg {...base(size, color)}>
@@ -150,6 +219,24 @@ export function IconDownload({ size = 15, color = 'currentColor' }: IconProps) {
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
       <polyline points="7 10 12 15 17 10" />
       <line x1="12" y1="15" x2="12" y2="3" />
+    </svg>
+  );
+}
+
+export function IconSearch({ size = 14, color = 'currentColor' }: IconProps) {
+  return (
+    <svg {...base(size, color)}>
+      <circle cx="11" cy="11" r="7" />
+      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+    </svg>
+  );
+}
+
+export function IconWaves({ size = 14, color = 'currentColor' }: IconProps) {
+  return (
+    <svg {...base(size, color)}>
+      <path d="M2 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0" />
+      <path d="M2 14c2-2 4-2 6 0s4 2 6 0 4-2 6 0" />
     </svg>
   );
 }

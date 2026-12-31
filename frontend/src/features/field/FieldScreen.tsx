@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   EmptyState,
   ErrorBanner,
+  KpiTile,
   LoadingBlock,
   Panel,
   StatusBadge,
@@ -79,25 +80,35 @@ export function FieldScreen() {
   if (tasksQ.isError) return <ErrorBanner message="Could not load field tasks." onRetry={() => tasksQ.refetch()} />;
 
   const tasks = tasksQ.data?.tasks ?? [];
+  const openTasks = tasks.filter((t) => t.status === 'open').length;
+  const activeTasks = tasks.filter((t) => t.status === 'in_progress').length;
+  const resolvedTasks = tasks.filter((t) => t.status === 'found_leak' || t.status === 'no_leak').length;
 
   return (
-    <div style={{ maxWidth: '580px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+    <div style={{ maxWidth: '820px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div>
-        <h2 style={{ fontSize: '20px', fontWeight: 700 }}>Field crew tasks</h2>
+        <h2 style={{ fontSize: '21px', fontWeight: 700 }}>Field operations</h2>
         <p style={{ margin: '2px 0 0', fontSize: '13px', color: 'var(--muted)' }}>
-          One-handed mobile cards with 44px touch targets and automatic offline queuing.
+          Mobile-ready crew assignments with 44px touch targets and automatic offline queuing. No simulated GPS locations are fabricated.
         </p>
+      </div>
+
+      <div className="neer-kpi-grid">
+        <KpiTile label="Open" value={String(openTasks)} accent="var(--critical)" />
+        <KpiTile label="In progress" value={String(activeTasks)} accent="var(--watch)" />
+        <KpiTile label="Completed" value={String(resolvedTasks)} accent="var(--ok)" />
+        <KpiTile label="Queued offline" value={String(offlineQueue.length)} accent="var(--violet)" />
       </div>
 
       {offlineQueue.length > 0 && (
         <div
           role="status"
           style={{
-            padding: '12px 14px',
+            padding: '12px 16px',
             border: '1px solid var(--watch-border)',
             borderLeft: '4px solid var(--watch)',
             background: 'var(--watch-soft)',
-            borderRadius: 'var(--radius-panel)',
+            borderRadius: 'var(--radius-inner)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -117,7 +128,7 @@ export function FieldScreen() {
           role="status"
           style={{
             padding: '10px 14px',
-            borderRadius: 'var(--radius-panel)',
+            borderRadius: 'var(--radius-inner)',
             border: '1px solid var(--ok-border)',
             background: 'var(--ok-soft)',
             color: 'var(--ok)',
@@ -130,13 +141,13 @@ export function FieldScreen() {
       )}
 
       {tasks.length === 0 ? (
-        <EmptyState text="No field tasks yet. Open any alert from Overview or Zone detail and click 'Send technician'." />
+        <EmptyState text="No field tasks yet. Open any alert from Overview or Zone intelligence and click 'Send technician'." />
       ) : (
         tasks.map((t) => (
           <Panel
             key={t.id}
-            title={`${t.zone_id ?? 'Zone'} · ${t.zone_name ?? 'Inspection'}`}
-            subtitle={`Assigned to ${t.assignee}`}
+            title={`Task #${t.id} · ${t.zone_id ?? 'Zone'} ${t.zone_name ?? 'Inspection'}`}
+            subtitle={`Assigned to ${t.assignee} · Updated ${t.updated_at.slice(0, 16).replace('T', ' ')}`}
             action={<StatusBadge severity={t.severity} label={t.status.replace('_', ' ')} />}
           >
             <div style={{ fontSize: '13px', color: 'var(--ink-secondary)', marginBottom: '12px' }}>
@@ -160,9 +171,9 @@ export function FieldScreen() {
                 marginBottom: '12px',
                 padding: '10px 12px',
                 minHeight: '44px',
-                border: '1px solid var(--line)',
-                borderRadius: '6px',
-                background: 'var(--paper)',
+                border: '1px solid var(--line-strong)',
+                borderRadius: '8px',
+                background: 'var(--paper-subtle)',
                 color: 'var(--ink)',
                 fontSize: '14px',
               }}

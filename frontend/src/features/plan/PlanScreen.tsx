@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { InteractiveChart } from '../../design/InteractiveChart';
 import {
   EmptyState,
   ErrorBanner,
+  KpiTile,
   Panel,
   StatusBadge,
   primaryBtnStyle,
@@ -74,11 +76,19 @@ export function PlanScreen({
     onError: (err: Error) => setActionError(err.message),
   });
 
+  const chartData = (plan?.allocations ?? []).map((a) => ({
+    zone: a.zone_id,
+    allocated_ml: a.allocated_ml,
+    demand_ml: a.demand_ml,
+    equal_cut_ml: a.equal_cut_ml,
+    floor_ml: a.floor_ml,
+  }));
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
         <div>
-          <h2 style={{ fontSize: '20px', fontWeight: 700 }}>Today’s water allocation</h2>
+          <h2 style={{ fontSize: '21px', fontWeight: 700 }}>Today’s water allocation</h2>
           <p style={{ margin: '2px 0 0', fontSize: '13px', color: 'var(--muted)' }}>
             Priority 1 full demand → 70 LPCD fairness floor (demo assumption) → proportional share for P2/P3.
           </p>
@@ -99,82 +109,57 @@ export function PlanScreen({
         <EmptyState text="No plan draft yet. Click 'Generate draft plan' to compute today's explainable allocation." />
       ) : (
         <>
-          <Panel
-            title={`Plan #${plan.id} · ${plan.date}`}
-            subtitle="Releasable supply vs. forecast demand across both reservoirs"
-            action={
-              <StatusBadge
-                severity={plan.status === 'approved' ? 'normal' : plan.status === 'rejected' ? 'critical' : 'watch'}
-                label={plan.status === 'approved' ? 'Plan approved' : plan.status === 'rejected' ? 'Rejected' : 'Draft'}
-              />
-            }
-          >
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '16px' }}>
-              <div style={{ paddingLeft: '12px', borderLeft: '2px solid var(--water)' }}>
-                <div className="micro-label">Releasable today</div>
-                <div className="tabular-nums" style={{ fontSize: '24px', fontWeight: 700, marginTop: '2px' }}>
-                  {plan.total_releasable_ml.toFixed(2)} <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--muted)' }}>ML</span>
-                </div>
-              </div>
-              <div style={{ paddingLeft: '12px', borderLeft: '2px solid var(--line-strong)' }}>
-                <div className="micro-label">Forecast demand</div>
-                <div className="tabular-nums" style={{ fontSize: '24px', fontWeight: 700, marginTop: '2px' }}>
-                  {plan.total_demand_ml.toFixed(2)} <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--muted)' }}>ML</span>
-                </div>
-              </div>
-              <div style={{ paddingLeft: '12px', borderLeft: '2px solid var(--ok)' }}>
-                <div className="micro-label">Allocated</div>
-                <div className="tabular-nums" style={{ fontSize: '24px', fontWeight: 700, marginTop: '2px' }}>
-                  {plan.total_allocated_ml.toFixed(2)} <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--muted)' }}>ML</span>
-                </div>
-              </div>
-              <div style={{ paddingLeft: '12px', borderLeft: `2px solid ${plan.gap_ml > 0 ? 'var(--critical)' : 'var(--ok)'}` }}>
-                <div className="micro-label">Shortfall gap</div>
-                <div
-                  className="tabular-nums"
-                  style={{ fontSize: '24px', fontWeight: 700, marginTop: '2px', color: plan.gap_ml > 0 ? 'var(--critical)' : 'var(--ok)' }}
-                >
-                  {plan.gap_ml.toFixed(2)} <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--muted)' }}>ML</span>
-                </div>
-              </div>
+          <div className="neer-kpi-grid">
+            <KpiTile label="Releasable today" value={plan.total_releasable_ml.toFixed(2)} unit="ML" sub="Combined plant/storage cap" accent="var(--aqua)" />
+            <KpiTile label="Forecast demand" value={plan.total_demand_ml.toFixed(2)} unit="ML" sub="All 6 zones" accent="var(--violet)" />
+            <KpiTile label="Allocated" value={plan.total_allocated_ml.toFixed(2)} unit="ML" sub={`Plan #${plan.id} · ${plan.status}`} accent="var(--ok)" />
+            <KpiTile label="Shortfall gap" value={plan.gap_ml.toFixed(2)} unit="ML" sub={plan.all_floors_met ? 'All floors met' : 'Floor deficit flagged'} accent={plan.gap_ml > 0 ? 'var(--critical)' : 'var(--ok)'} />
+          </div>
+
+          {plan.status === 'approved' && plan.decided_at && (
+            <div
+              role="status"
+              style={{
+                padding: '12px 16px',
+                borderRadius: 'var(--radius-panel)',
+                border: '1px solid var(--ok-border)',
+                borderLeft: '4px solid var(--ok)',
+                background: 'var(--ok-soft)',
+                color: 'var(--ok)',
+                fontWeight: 600,
+                fontSize: '13.5px',
+              }}
+            >
+              Plan approved by {plan.decided_by ?? 'operator'} at {plan.decided_at.slice(0, 16).replace('T', ' ')}. Resident supply times updated.
             </div>
+          )}
 
-            {plan.status === 'approved' && plan.decided_at && (
-              <div
-                role="status"
-                style={{
-                  marginTop: '14px',
-                  padding: '10px 14px',
-                  borderRadius: 'var(--radius-panel)',
-                  border: '1px solid var(--ok-border)',
-                  background: 'var(--ok-soft)',
-                  color: 'var(--ok)',
-                  fontWeight: 600,
-                  fontSize: '13px',
-                }}
-              >
-                Plan approved by {plan.decided_by ?? 'operator'} at {plan.decided_at.slice(0, 16).replace('T', ' ')}. Resident supply times updated.
-              </div>
-            )}
-          </Panel>
+          {/* Interactive Allocation Analytics Chart */}
+          <InteractiveChart
+            title="Allocation vs demand, floor & equal-cut baseline (ML)"
+            description="Hover any legend pill to isolate a series; click Expand to inspect exact zone numbers."
+            data={chartData}
+            xKey="zone"
+            yUnit="ML"
+            height={235}
+            series={[
+              { key: 'allocated_ml', label: 'Allocated (ML)', color: '#36C8F2', type: 'bar' },
+              { key: 'demand_ml', label: 'Demand (ML)', color: '#7455F7', type: 'bar' },
+              { key: 'equal_cut_ml', label: 'Equal % cut (ML)', color: '#F5B841', type: 'line', dashed: true },
+              { key: 'floor_ml', label: 'Fairness floor (ML)', color: '#34D399', type: 'line' },
+            ]}
+          />
 
           <Panel
-            title="Allocations by zone"
+            title={`Zone allocations · Plan #${plan.id}`}
             action={
-              <div style={{ display: 'flex', gap: '12px', fontSize: '11.5px', color: 'var(--muted)', flexWrap: 'wrap' }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                  <span style={{ width: '10px', height: '8px', background: 'var(--water)', display: 'inline-block', borderRadius: '1px' }} />
-                  Allocated
-                </span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                  <span style={{ width: '2px', height: '12px', background: 'var(--ink)', display: 'inline-block' }} />
-                  Fairness floor
-                </span>
+              <div style={{ display: 'flex', gap: '12px', fontSize: '11.5px', color: 'var(--muted)', flexWrap: 'wrap', alignItems: 'center' }}>
+                <StatusBadge
+                  severity={plan.status === 'approved' ? 'normal' : plan.status === 'rejected' ? 'critical' : 'watch'}
+                  label={plan.status === 'approved' ? 'Plan approved' : plan.status === 'rejected' ? 'Rejected' : 'Draft'}
+                />
                 {compareEqual && (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                    <span style={{ width: '2px', height: '12px', background: 'var(--watch)', display: 'inline-block' }} />
-                    Equal % cut
-                  </span>
+                  <span style={{ color: 'var(--watch)', fontWeight: 600 }}>Amber tick = Equal % cut</span>
                 )}
               </div>
             }
@@ -193,9 +178,9 @@ export function PlanScreen({
                     key={row.zone_id}
                     style={{
                       border: '1px solid var(--line)',
-                      borderRadius: 'var(--radius-panel)',
-                      padding: '12px 14px',
-                      background: 'var(--paper)',
+                      borderRadius: 'var(--radius-inner)',
+                      padding: '13px 15px',
+                      background: 'var(--paper-subtle)',
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
@@ -205,13 +190,13 @@ export function PlanScreen({
                         </strong>
                         <span
                           style={{
-                            padding: '1px 6px',
-                            borderRadius: '4px',
-                            border: '1px solid var(--line)',
-                            background: 'var(--surface)',
+                            padding: '1px 7px',
+                            borderRadius: '6px',
+                            border: `1px solid ${row.priority === 1 ? 'var(--violet-border)' : 'var(--line)'}`,
+                            background: row.priority === 1 ? 'var(--violet-soft)' : 'var(--surface-solid)',
                             fontSize: '11px',
                             fontWeight: 700,
-                            color: row.priority === 1 ? 'var(--water)' : 'var(--muted)',
+                            color: row.priority === 1 ? 'var(--violet)' : 'var(--muted)',
                           }}
                         >
                           P{row.priority} · {row.source_id}
@@ -242,9 +227,9 @@ export function PlanScreen({
                       style={{
                         position: 'relative',
                         height: '14px',
-                        background: 'var(--surface)',
+                        background: 'var(--surface-solid)',
                         border: '1px solid var(--line)',
-                        borderRadius: '2px',
+                        borderRadius: '6px',
                         marginTop: '10px',
                       }}
                     >
@@ -252,8 +237,11 @@ export function PlanScreen({
                         style={{
                           height: '100%',
                           width: `${allocPct}%`,
-                          background: row.floor_met ? 'var(--water)' : 'var(--critical)',
-                          transition: 'width 200ms ease',
+                          borderRadius: '5px',
+                          background: row.floor_met
+                            ? 'linear-gradient(90deg, #36C8F2 0%, #7455F7 100%)'
+                            : 'var(--critical)',
+                          transition: 'width 220ms ease',
                         }}
                       />
                       <div
@@ -263,7 +251,7 @@ export function PlanScreen({
                           top: '-3px',
                           bottom: '-3px',
                           left: `${floorPct}%`,
-                          width: '2px',
+                          width: '2.5px',
                           background: 'var(--ink)',
                         }}
                       />
@@ -282,7 +270,7 @@ export function PlanScreen({
                       )}
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--muted)', marginTop: '6px', flexWrap: 'wrap', gap: '8px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--muted)', marginTop: '7px', flexWrap: 'wrap', gap: '8px' }}>
                       <span className="tabular-nums">
                         Floor: {row.floor_ml.toFixed(2)} ML
                         {compareEqual ? ` · Equal cut: ${row.equal_cut_ml.toFixed(2)} ML` : ''}
@@ -324,9 +312,9 @@ export function PlanScreen({
                               style={{
                                 width: '74px',
                                 padding: '5px 8px',
-                                border: '1px solid var(--line)',
+                                border: '1px solid var(--line-strong)',
                                 borderRadius: '6px',
-                                background: 'var(--surface)',
+                                background: 'var(--surface-solid)',
                                 color: 'var(--ink)',
                               }}
                             />
@@ -337,10 +325,10 @@ export function PlanScreen({
                               onChange={(e) => setEditNote(e.target.value)}
                               style={{
                                 padding: '5px 10px',
-                                border: '1px solid var(--line)',
+                                border: '1px solid var(--line-strong)',
                                 borderRadius: '6px',
                                 minWidth: '180px',
-                                background: 'var(--surface)',
+                                background: 'var(--surface-solid)',
                                 color: 'var(--ink)',
                               }}
                             />
@@ -361,7 +349,6 @@ export function PlanScreen({
             </div>
           </Panel>
 
-          {/* Decision controls */}
           {plan.status === 'draft' && (
             <Panel title="Human approval" subtitle="Every approval or rejection is written to the audit log.">
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -396,10 +383,10 @@ export function PlanScreen({
                     style={{
                       flex: 1,
                       minWidth: '220px',
-                      padding: '7px 10px',
-                      border: '1px solid var(--line)',
-                      borderRadius: '6px',
-                      background: 'var(--paper)',
+                      padding: '8px 12px',
+                      border: '1px solid var(--line-strong)',
+                      borderRadius: '8px',
+                      background: 'var(--paper-subtle)',
                       color: 'var(--ink)',
                     }}
                   />

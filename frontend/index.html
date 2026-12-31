@@ -1,9 +1,28 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Neer — Smart water management</title>
+    <title>Neer — Aqua Intelligence</title>
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem('neer_theme_mode') || 'dark';
+          var resolved = mode;
+          if (mode === 'system') {
+            resolved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          if (resolved !== 'dark' && resolved !== 'light' && resolved !== 'high-contrast') {
+            resolved = 'dark';
+          }
+          document.documentElement.setAttribute('data-theme', resolved);
+          var bg = localStorage.getItem('neer_bg_anim');
+          document.documentElement.setAttribute('data-bg-anim', bg === 'off' ? 'off' : 'on');
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

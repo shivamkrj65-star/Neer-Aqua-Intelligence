@@ -77,7 +77,7 @@ export function ResidentScreen({
   return (
     <div
       style={{
-        maxWidth: '460px',
+        maxWidth: '480px',
         margin: '0 auto',
         display: 'flex',
         flexDirection: 'column',
@@ -87,15 +87,15 @@ export function ResidentScreen({
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '10px', flexWrap: 'wrap' }}>
         <div>
-          <div className="micro-label">{t.eyebrow}</div>
-          <h2 style={{ fontSize: '22px', fontWeight: 700, marginTop: '2px' }}>{t.title}</h2>
+          <div className="micro-label" style={{ color: 'var(--aqua)' }}>{t.eyebrow}</div>
+          <h2 style={{ fontSize: '23px', fontWeight: 700, marginTop: '2px' }}>{t.title}</h2>
         </div>
         <div
           style={{
             display: 'inline-flex',
-            padding: '2px',
-            borderRadius: '6px',
-            border: '1px solid var(--line)',
+            padding: '3px',
+            borderRadius: '8px',
+            border: '1px solid var(--line-strong)',
             background: 'var(--paper-subtle)',
             gap: '2px',
           }}
@@ -105,12 +105,13 @@ export function ResidentScreen({
             onClick={() => setLang('en')}
             style={{
               ...(lang === 'en' ? primaryBtnStyle : secondaryBtnStyle),
-              minHeight: '30px',
-              padding: '4px 10px',
+              minHeight: '32px',
+              padding: '4px 12px',
               fontSize: '12px',
               border: 'none',
-              background: lang === 'en' ? 'var(--water)' : 'transparent',
-              color: lang === 'en' ? '#FFFFFF' : 'var(--ink)',
+              boxShadow: 'none',
+              background: lang === 'en' ? 'var(--btn-primary-bg)' : 'transparent',
+              color: lang === 'en' ? 'var(--btn-primary-text)' : 'var(--ink)',
             }}
           >
             English
@@ -120,12 +121,13 @@ export function ResidentScreen({
             onClick={() => setLang('hi')}
             style={{
               ...(lang === 'hi' ? primaryBtnStyle : secondaryBtnStyle),
-              minHeight: '30px',
-              padding: '4px 10px',
+              minHeight: '32px',
+              padding: '4px 12px',
               fontSize: '12px',
               border: 'none',
-              background: lang === 'hi' ? 'var(--water)' : 'transparent',
-              color: lang === 'hi' ? '#FFFFFF' : 'var(--ink)',
+              boxShadow: 'none',
+              background: lang === 'hi' ? 'var(--btn-primary-bg)' : 'transparent',
+              color: lang === 'hi' ? 'var(--btn-primary-text)' : 'var(--ink)',
             }}
           >
             हिन्दी
@@ -143,13 +145,13 @@ export function ResidentScreen({
           onChange={(e) => setZoneId(e.target.value)}
           style={{
             width: '100%',
-            padding: '10px 12px',
-            minHeight: '44px',
+            padding: '11px 12px',
+            minHeight: '46px',
             fontSize: '15px',
             fontWeight: 600,
             border: '1px solid var(--line-strong)',
-            borderRadius: '6px',
-            background: 'var(--paper)',
+            borderRadius: '8px',
+            background: 'var(--paper-subtle)',
             color: 'var(--ink)',
           }}
         >
@@ -166,13 +168,13 @@ export function ResidentScreen({
               key={w.label}
               style={{
                 padding: '16px 18px',
-                border: '1px solid var(--line)',
-                borderLeft: '4px solid var(--water)',
-                background: 'var(--water-soft)',
-                borderRadius: 'var(--radius-panel)',
+                border: '1px solid var(--aqua-border)',
+                borderLeft: `4px solid ${w.label === 'Morning' ? 'var(--aqua)' : 'var(--violet)'}`,
+                background: w.label === 'Morning' ? 'var(--aqua-soft)' : 'var(--violet-soft)',
+                borderRadius: 'var(--radius-inner)',
               }}
             >
-              <div className="micro-label" style={{ color: 'var(--water)' }}>
+              <div className="micro-label" style={{ color: w.label === 'Morning' ? 'var(--aqua)' : 'var(--violet)' }}>
                 {w.label === 'Morning' ? t.morning : t.evening}
               </div>
               <div className="tabular-nums" style={{ fontSize: '30px', fontWeight: 700, color: 'var(--ink)', lineHeight: 1.25, marginTop: '2px' }}>
@@ -209,7 +211,7 @@ export function ResidentScreen({
               padding: '12px',
               background: 'var(--ok-soft)',
               border: '1px solid var(--ok-border)',
-              borderRadius: 'var(--radius-panel)',
+              borderRadius: 'var(--radius-inner)',
               color: 'var(--ok)',
               fontWeight: 600,
               fontSize: '14px',
@@ -228,9 +230,9 @@ export function ResidentScreen({
                 width: '100%',
                 padding: '10px 12px',
                 minHeight: '44px',
-                border: '1px solid var(--line)',
-                borderRadius: '6px',
-                background: 'var(--paper)',
+                border: '1px solid var(--line-strong)',
+                borderRadius: '8px',
+                background: 'var(--paper-subtle)',
                 color: 'var(--ink)',
                 fontSize: '14px',
               }}

@@ -1,22 +1,11 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  Area,
-  Bar,
-  CartesianGrid,
-  Cell,
-  ComposedChart,
-  Line,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
 import { IconArrowLeft } from '../../design/Icons';
+import { InteractiveChart } from '../../design/InteractiveChart';
 import {
   EmptyState,
   ErrorBanner,
+  KpiTile,
   LoadingBlock,
   Panel,
   StatusBadge,
@@ -42,7 +31,6 @@ export function ZoneDetailScreen({
   onBack: () => void;
 }) {
   const queryClient = useQueryClient();
-  const [showTable, setShowTable] = useState(false);
   const [dispatchMsg, setDispatchMsg] = useState<string | null>(null);
 
   const readingsQ = useQuery({
@@ -65,7 +53,7 @@ export function ZoneDetailScreen({
   const dispatchMut = useMutation({
     mutationFn: (alertId: number) => dispatchAlert(alertId, 'Field Crew A'),
     onSuccess: (res) => {
-      setDispatchMsg(`Technician dispatched (task #${res.task_id}). View it in Field crew.`);
+      setDispatchMsg(`Technician dispatched (task #${res.task_id}). Track it in Field crew.`);
       queryClient.invalidateQueries({ queryKey: ['alerts'] });
       queryClient.invalidateQueries({ queryKey: ['overview'] });
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
@@ -75,7 +63,7 @@ export function ZoneDetailScreen({
   if (readingsQ.isLoading || forecastQ.isLoading || nightQ.isLoading) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        <LoadingBlock height={72} />
+        <LoadingBlock height={76} />
         <LoadingBlock height={280} />
         <LoadingBlock height={260} />
       </div>
@@ -85,7 +73,7 @@ export function ZoneDetailScreen({
   if (readingsQ.isError || forecastQ.isError || nightQ.isError) {
     return (
       <ErrorBanner
-        message="Failed to load zone detail data."
+        message="Failed to load zone intelligence data."
         onRetry={() => {
           readingsQ.refetch();
           forecastQ.refetch();
@@ -95,7 +83,6 @@ export function ZoneDetailScreen({
     );
   }
 
-  // Group hourly readings into last 7 daily totals (ML/day)
   const dailyMap = new Map<string, number[]>();
   for (const r of readingsQ.data?.readings ?? []) {
     if (r.flow_m3h != null && r.flow_m3h >= 0) {
@@ -115,7 +102,7 @@ export function ZoneDetailScreen({
       p90_ml: null as number | null,
     }));
 
-  const forecastDaily = (forecastQ.data?.points ?? []).slice(0, 7).map((p) => ({
+  const forecastDaily = (forecastQ.data?.points ?? []).slice(0, 14).map((p) => ({
     date: p.target_date.slice(5),
     actual_ml: null as number | null,
     p10_ml: Number(p.p10_ml.toFixed(2)),
@@ -124,6 +111,14 @@ export function ZoneDetailScreen({
   }));
 
   const combinedSeries = [...actualDaily, ...forecastDaily];
+
+  // Hourly pressure & flow sample (last 48 hours from real readings)
+  const recentHourly = (readingsQ.data?.readings ?? []).slice(-48).map((r) => ({
+    ts: r.ts.slice(5, 16).replace('T', ' '),
+    flow_m3h: r.flow_m3h != null ? Number(r.flow_m3h.toFixed(1)) : null,
+    pressure_bar: r.pressure_bar != null ? Number(r.pressure_bar.toFixed(2)) : null,
+  }));
+
   const zoneAlerts = (alertsQ.data?.alerts ?? []).filter((a) => a.zone_id === zoneId && a.status !== 'resolved');
   const nights = nightQ.data?.nights ?? [];
   const latestThreshold = nights.length ? nights[nights.length - 1].threshold_m3h : undefined;
@@ -131,28 +126,25 @@ export function ZoneDetailScreen({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      {/* Zone Header */}
       <div
+        className="neer-panel"
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: '12px',
           flexWrap: 'wrap',
-          padding: '14px 18px',
-          background: 'var(--surface)',
-          border: '1px solid var(--line)',
-          borderRadius: 'var(--radius-panel)',
+          padding: '16px 20px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
           <button type="button" onClick={onBack} style={secondaryBtnStyle}>
             <IconArrowLeft />
             Overview
           </button>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: 700 }}>
+              <h2 style={{ fontSize: '21px', fontWeight: 700 }}>
                 {zoneId} · {zoneMeta?.name ?? zoneId}
               </h2>
               {zoneMeta && <StatusBadge severity={zoneMeta.status} />}
@@ -164,137 +156,105 @@ export function ZoneDetailScreen({
             )}
           </div>
         </div>
-        {forecastQ.data && (
-          <div style={{ textAlign: 'right' }}>
-            <div className="micro-label">30d backtest MAPE</div>
-            <div className="tabular-nums" style={{ fontSize: '18px', fontWeight: 700, color: 'var(--water)' }}>
-              {forecastQ.data.active_mape_pct}%
-            </div>
-          </div>
-        )}
       </div>
 
-      {/* 7d actual + 7d forecast */}
-      <Panel
-        title="Demand: 7-day actual & 7-day forecast (ML/day)"
-        subtitle={forecastQ.data?.explanation}
-        action={
-          <button type="button" onClick={() => setShowTable((v) => !v)} style={secondaryBtnStyle}>
-            {showTable ? 'Show chart' : 'Show table'}
-          </button>
-        }
-      >
-        {showTable ? (
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
-              <thead>
-                <tr style={{ borderBottom: '1px solid var(--line)', textAlign: 'left', background: 'var(--paper)' }}>
-                  <th className="micro-label" style={{ padding: '8px 12px' }}>Date</th>
-                  <th className="micro-label" style={{ padding: '8px 12px' }}>Actual (ML)</th>
-                  <th className="micro-label" style={{ padding: '8px 12px' }}>Forecast p50 (p10–p90)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {combinedSeries.map((row) => (
-                  <tr key={row.date} className="neer-table-row" style={{ borderBottom: '1px solid var(--line)' }}>
-                    <td className="tabular-nums" style={{ padding: '8px 12px', fontWeight: 600 }}>{row.date}</td>
-                    <td className="tabular-nums" style={{ padding: '8px 12px' }}>{row.actual_ml ?? '—'}</td>
-                    <td className="tabular-nums" style={{ padding: '8px 12px' }}>
-                      {row.p50_ml != null ? `${row.p50_ml} (${row.p10_ml}–${row.p90_ml})` : '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div style={{ width: '100%', height: 256 }}>
-            <ResponsiveContainer>
-              <ComposedChart data={combinedSeries} margin={{ top: 10, right: 18, left: 0, bottom: 0 }}>
-                <CartesianGrid stroke="var(--line)" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'var(--muted)' }} axisLine={{ stroke: 'var(--line)' }} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: 'var(--muted)' }} axisLine={false} tickLine={false} />
-                <Tooltip
-                  contentStyle={{
-                    background: 'var(--surface)',
-                    border: '1px solid var(--line)',
-                    borderRadius: '4px',
-                    fontSize: '12px',
-                    color: 'var(--ink)',
-                  }}
-                />
-                <Area type="monotone" dataKey="p90_ml" stroke="none" fill="var(--water)" fillOpacity={0.14} name="Forecast p90 (ML)" />
-                <Line type="monotone" dataKey="actual_ml" stroke="var(--ink)" strokeWidth={2.2} dot={{ r: 3, fill: 'var(--ink)' }} name="Actual (ML)" />
-                <Line type="monotone" dataKey="p50_ml" stroke="var(--water)" strokeWidth={2.2} strokeDasharray="5 3" dot={{ r: 2.5, fill: 'var(--water)' }} name="Forecast p50 (ML)" />
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
-        )}
-      </Panel>
+      <div className="neer-kpi-grid">
+        <KpiTile
+          label="Live flow"
+          value={zoneMeta?.now_m3h != null ? zoneMeta.now_m3h.toFixed(1) : '—'}
+          unit="m³/h"
+          sub={`Expected ${zoneMeta?.expected_m3h.toFixed(1) ?? '—'} m³/h`}
+          accent="var(--aqua)"
+        />
+        <KpiTile
+          label="30d backtest MAPE"
+          value={forecastQ.data ? `${forecastQ.data.active_mape_pct}` : '—'}
+          unit="%"
+          sub={forecastQ.data?.method ?? ''}
+          accent="var(--violet)"
+        />
+        <KpiTile
+          label="Triggered nights"
+          value={String(triggeredCount)}
+          unit="/ 28"
+          sub="Above MNF + 3×MAD threshold"
+          accent={triggeredCount >= 3 ? 'var(--critical)' : 'var(--ok)'}
+        />
+        <KpiTile
+          label="Open alerts"
+          value={String(zoneAlerts.length)}
+          sub={zoneAlerts.length > 0 ? 'Dispatch ready below' : 'Zone clear'}
+          accent={zoneAlerts.length > 0 ? 'var(--watch)' : 'var(--ok)'}
+        />
+      </div>
 
-      {/* 28 nights MNF chart */}
-      <Panel
+      <InteractiveChart
+        title="Demand: 7-day actual & 14-day forecast (ML/day)"
+        description={forecastQ.data?.explanation}
+        data={combinedSeries}
+        xKey="date"
+        yUnit="ML"
+        height={260}
+        series={[
+          { key: 'p90_ml', label: 'Forecast p90 (ML)', color: '#7455F7', type: 'area' },
+          { key: 'p50_ml', label: 'Forecast p50 (ML)', color: '#36C8F2', type: 'line', dashed: true },
+          { key: 'p10_ml', label: 'Forecast p10 (ML)', color: '#8BDCFB', type: 'line', dashed: true },
+          { key: 'actual_ml', label: 'Actual demand (ML)', color: '#34D399', type: 'line' },
+        ]}
+      />
+
+      <InteractiveChart
         title="Minimum night flow (01:00–05:00, last 28 nights)"
-        subtitle={`Rule: 3 consecutive nights above median + 3 × MAD (5% floor). ${triggeredCount} night(s) above threshold.`}
-      >
-        <div style={{ width: '100%', height: 236 }}>
-          <ResponsiveContainer>
-            <ComposedChart
-              data={nights.map((n) => ({ ...n, shortDate: n.date.slice(5) }))}
-              margin={{ top: 16, right: 18, left: 0, bottom: 0 }}
-            >
-              <CartesianGrid stroke="var(--line)" strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="shortDate" tick={{ fontSize: 10, fill: 'var(--muted)' }} axisLine={{ stroke: 'var(--line)' }} tickLine={false} />
-              <YAxis tick={{ fontSize: 11, fill: 'var(--muted)' }} axisLine={false} tickLine={false} />
-              <Tooltip
-                contentStyle={{
-                  background: 'var(--surface)',
-                  border: '1px solid var(--line)',
-                  borderRadius: '4px',
-                  fontSize: '12px',
-                  color: 'var(--ink)',
-                }}
-              />
-              {latestThreshold != null && (
-                <ReferenceLine
-                  y={latestThreshold}
-                  stroke="var(--critical)"
-                  strokeDasharray="4 3"
-                  label={{
-                    value: `Threshold (${latestThreshold} m³/h)`,
-                    position: 'insideTopRight',
-                    fill: 'var(--critical)',
-                    fontSize: 11,
-                    fontWeight: 600,
-                  }}
-                />
-              )}
-              <Bar dataKey="mnf_m3h" radius={[2, 2, 0, 0]} name="MNF (m³/h)">
-                {nights.map((entry, idx) => (
-                  <Cell
-                    key={`cell-${idx}`}
-                    fill={entry.triggered ? 'var(--critical)' : 'var(--water)'}
-                    fillOpacity={entry.triggered ? 0.8 : 0.55}
-                  />
-                ))}
-              </Bar>
-              <Line type="monotone" dataKey="baseline_m3h" stroke="var(--ink-secondary)" dot={false} strokeWidth={1.6} name="Baseline (m³/h)" />
-            </ComposedChart>
-          </ResponsiveContainer>
-        </div>
-      </Panel>
+        description="Suspected leak rule: 3 consecutive nights above baseline median + 3 × MAD (5% floor). Red bars exceed threshold."
+        data={nights.map((n) => ({
+          date: n.date.slice(5),
+          mnf_m3h: n.mnf_m3h,
+          baseline_m3h: n.baseline_m3h,
+          triggered: n.triggered,
+        }))}
+        xKey="date"
+        yUnit="m³/h"
+        height={240}
+        referenceLine={
+          latestThreshold != null
+            ? { y: latestThreshold, label: `Threshold (${latestThreshold} m³/h)`, color: 'var(--critical)' }
+            : undefined
+        }
+        series={[
+          {
+            key: 'mnf_m3h',
+            label: 'MNF (m³/h)',
+            color: '#36C8F2',
+            type: 'bar',
+            highlightKey: 'triggered',
+            highlightColor: '#FF6B6B',
+          },
+          { key: 'baseline_m3h', label: '28-night baseline (m³/h)', color: '#7455F7', type: 'line' },
+        ]}
+      />
 
-      {/* Open alerts for this zone */}
+      <InteractiveChart
+        title="Recent hourly meter telemetry (last 48 hours)"
+        description="Real recorded flow readings from SQLite. Expand to zoom and pan individual hours."
+        data={recentHourly}
+        xKey="ts"
+        yUnit="m³/h"
+        height={210}
+        series={[
+          { key: 'flow_m3h', label: 'Flow (m³/h)', color: '#36C8F2', type: 'area' },
+        ]}
+      />
+
       <Panel title="Open alerts" subtitle={`${zoneAlerts.length} active alert(s) for ${zoneId}`}>
         {dispatchMsg && (
           <div
             role="status"
             style={{
               margin: '0 0 12px',
-              padding: '10px 12px',
+              padding: '10px 14px',
               background: 'var(--ok-soft)',
               border: '1px solid var(--ok-border)',
-              borderRadius: 'var(--radius-panel)',
+              borderRadius: 'var(--radius-inner)',
               color: 'var(--ok)',
               fontWeight: 600,
               fontSize: '13px',
@@ -314,8 +274,8 @@ export function ZoneDetailScreen({
                   padding: '12px 14px',
                   border: '1px solid var(--line)',
                   borderLeft: `3px solid ${a.severity === 'critical' ? 'var(--critical)' : 'var(--watch)'}`,
-                  borderRadius: 'var(--radius-panel)',
-                  background: 'var(--paper)',
+                  borderRadius: 'var(--radius-inner)',
+                  background: 'var(--paper-subtle)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',

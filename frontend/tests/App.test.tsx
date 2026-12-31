@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from '../src/app/App';
 import { AppProviders } from '../src/app/providers';
@@ -58,8 +58,8 @@ const mockOverview = {
   latest_plan: null,
 };
 
-describe('Phase 4 Operator Overview', () => {
-  it('renders simulated data badge, worst-issue headline, staff gauge, and zone table', async () => {
+describe('Aqua Intelligence UI', () => {
+  it('renders overview, supports theme modes, IR toggle, and background animation toggle', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
@@ -80,6 +80,18 @@ describe('Phase 4 Operator Overview', () => {
     });
     expect(screen.getByText('North Reservoir')).toBeInTheDocument();
     expect(screen.getByText('Review plan')).toBeInTheDocument();
+
+    // Switch to High Contrast mode
+    fireEvent.click(screen.getByRole('button', { name: /Contrast/i }));
+    expect(document.documentElement.getAttribute('data-theme')).toBe('high-contrast');
+
+    // Toggle Ambient Background OFF
+    fireEvent.click(screen.getByRole('button', { name: /Ambient BG/i }));
+    expect(document.documentElement.getAttribute('data-bg-anim')).toBe('off');
+
+    // Toggle IR Risk View ON
+    fireEvent.click(screen.getByRole('button', { name: /IR risk view/i }));
+    expect(screen.getByText(/Simulated analytical risk-intensity view/i)).toBeInTheDocument();
 
     vi.unstubAllGlobals();
   });

@@ -16,14 +16,12 @@ export function Panel({
 }) {
   return (
     <section
+      className="neer-panel"
       style={{
-        background: 'var(--surface)',
-        border: '1px solid var(--line)',
-        borderRadius: 'var(--radius-panel)',
-        boxShadow: 'var(--shadow-xs)',
         display: 'flex',
         flexDirection: 'column',
         minWidth: 0,
+        overflow: 'hidden',
       }}
     >
       {(title || action) && (
@@ -33,7 +31,7 @@ export function Panel({
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '12px',
-            padding: '12px 18px',
+            padding: '13px 18px',
             borderBottom: '1px solid var(--line)',
             flexWrap: 'wrap',
           }}
@@ -71,16 +69,16 @@ export function StatusBadge({ severity, label }: { severity: Severity; label?: s
         display: 'inline-flex',
         alignItems: 'center',
         gap: '6px',
-        padding: '2px 8px',
+        padding: '2px 9px',
         borderRadius: 'var(--radius-pill)',
         border: `1px solid ${palette.border}`,
         background: palette.bg,
         color: palette.color,
-        fontSize: '12px',
+        fontSize: '11.5px',
         fontWeight: 600,
         letterSpacing: '0.01em',
         whiteSpace: 'nowrap',
-        lineHeight: 1.4,
+        lineHeight: 1.45,
       }}
     >
       <span
@@ -97,6 +95,42 @@ export function StatusBadge({ severity, label }: { severity: Severity; label?: s
       />
       {label ?? palette.defaultText}
     </span>
+  );
+}
+
+export function KpiTile({
+  label,
+  value,
+  unit,
+  sub,
+  accent = 'var(--aqua)',
+}: {
+  label: string;
+  value: string;
+  unit?: string;
+  sub?: string;
+  accent?: string;
+}) {
+  return (
+    <div
+      className="neer-panel"
+      style={{
+        padding: '14px 16px',
+        borderLeft: `3px solid ${accent}`,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '4px',
+      }}
+    >
+      <span className="micro-label">{label}</span>
+      <div className="tabular-nums" style={{ fontSize: '26px', fontWeight: 700, color: 'var(--ink)', lineHeight: 1.15 }}>
+        {value}{' '}
+        {unit && (
+          <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--muted)' }}>{unit}</span>
+        )}
+      </div>
+      {sub && <div style={{ fontSize: '12px', color: 'var(--muted)' }}>{sub}</div>}
+    </div>
   );
 }
 
@@ -119,7 +153,7 @@ export function ErrorBanner({
         background: 'var(--critical-soft)',
         border: '1px solid var(--critical-border)',
         borderLeft: '3px solid var(--critical)',
-        borderRadius: 'var(--radius-panel)',
+        borderRadius: 'var(--radius-inner)',
         color: 'var(--critical)',
         flexWrap: 'wrap',
         fontSize: '13px',
@@ -149,13 +183,13 @@ export function EmptyState({ text }: { text: string }) {
     <p
       style={{
         margin: 0,
-        padding: '20px 16px',
+        padding: '22px 16px',
         border: '1px dashed var(--line-strong)',
-        borderRadius: 'var(--radius-panel)',
+        borderRadius: 'var(--radius-inner)',
         color: 'var(--muted)',
         fontSize: '13px',
         textAlign: 'center',
-        background: 'var(--paper)',
+        background: 'var(--paper-subtle)',
       }}
     >
       {text}
@@ -185,15 +219,16 @@ export const primaryBtnStyle: React.CSSProperties = {
   gap: '6px',
   padding: '7px 14px',
   borderRadius: 'var(--radius-control)',
-  border: '1px solid var(--water)',
-  background: 'var(--water)',
-  color: '#FFFFFF',
+  border: '1px solid transparent',
+  background: 'var(--btn-primary-bg)',
+  color: 'var(--btn-primary-text)',
   fontSize: '13px',
-  fontWeight: 600,
+  fontWeight: 700,
   cursor: 'pointer',
   minHeight: '36px',
   boxShadow: 'var(--shadow-xs)',
   whiteSpace: 'nowrap',
+  transition: 'transform 140ms ease, filter 140ms ease',
 };
 
 export const secondaryBtnStyle: React.CSSProperties = {
@@ -203,12 +238,13 @@ export const secondaryBtnStyle: React.CSSProperties = {
   gap: '6px',
   padding: '7px 12px',
   borderRadius: 'var(--radius-control)',
-  border: '1px solid var(--line)',
-  background: 'var(--surface)',
+  border: '1px solid var(--line-strong)',
+  background: 'var(--surface-elevated)',
   color: 'var(--ink)',
   fontSize: '13px',
   fontWeight: 600,
   cursor: 'pointer',
   minHeight: '36px',
   whiteSpace: 'nowrap',
+  transition: 'background-color 140ms ease, border-color 140ms ease',
 };
