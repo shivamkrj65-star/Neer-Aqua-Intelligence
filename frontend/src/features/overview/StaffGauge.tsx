@@ -52,9 +52,9 @@ export function StaffGauge({ source }: { source: SourceShortage }) {
 
       <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
         <svg
-          width="96"
+          width="106"
           height={h + 18}
-          viewBox={`0 -9 96 ${h + 18}`}
+          viewBox={`0 -9 106 ${h + 18}`}
           role="img"
           aria-label={`${source.source_name}: ${currentPct.toFixed(0)} percent full, ${source.usable_ml.toFixed(0)} ML usable, ${source.days_of_cover} days of cover`}
         >
